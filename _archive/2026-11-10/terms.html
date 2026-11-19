@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" data-keep-theme>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terms — Heavy Mellow</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6b450c">
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ef9529'/%3E%3Crect x='14' y='14' width='36' height='36' fill='%233a1eff'/%3E%3C/svg%3E">
+<script src="themes.js"></script>
+<style>
+  :root {
+    --bg: #6b450c;
+    --outer: #ef9529;
+    --inner: #3a1eff;
+    --ink: #000;
+    --gutter: clamp(16px, 5.5vw, 28px);
+    --col: 520px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Times New Roman", Times, serif;
+    font-size: clamp(22px, 6.4vw, 30px);
+    line-height: 1.15;
+  }
+  main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--col);
+    margin: 0 auto;
+    padding: var(--gutter);
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
+  }
+  a:focus-visible { outline: 2px solid var(--outer); outline-offset: 4px; }
+
+  /* the cover squares, small, as the way back to the home page */
+  .home {
+    display: grid;
+    place-items: center;
+    width: 2.2em;
+    aspect-ratio: 1 / 1.01;
+    background: var(--outer);
+  }
+  .home i {
+    display: block;
+    width: 57%;
+    aspect-ratio: 1;
+    background: var(--inner);
+  }
+
+  h1 {
+    margin: 0.55em 0 0;
+    font-size: 1.75em;
+    font-weight: normal;
+  }
+  .updated { margin: 0.2em 0 0; }
+
+  /* numbered like the steps on the home page */
+  .terms {
+    margin: 1em 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: term;
+  }
+  .terms li {
+    position: relative;
+    margin-top: 0.9em;
+    padding-left: 1.2em;
+    counter-increment: term;
+  }
+  .terms li::before {
+    content: counter(term) ")";
+    position: absolute;
+    left: 0;
+  }
+  .terms b { font-weight: bold; }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 1.6em 0.6em calc(0.6em + env(safe-area-inset-bottom));
+  }
+  .foot a { text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
+
+  @media (min-width: 900px) {
+    :root { --col: 680px; --gutter: 28px; }
+    body { font-size: 34px; }
+  }
+
+  @media print {
+    :root { --bg: #fff !important; --ink: #000 !important; }
+    html, body { background: #fff !important; }
+    body { display: block; min-height: 0; font-size: 12pt; }
+    main { max-width: none; padding: 0; }
+    .home, .foot { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <a class="home" href="./" aria-label="Heavy Mellow home"><i></i></a>
+
+  <h1>Terms</h1>
+  <p class="updated">Last updated November 10, 2026</p>
+
+  <ol class="terms">
+    <li><b>This site.</b> This site shows you how to get Heavy Mellow ringtones and alarm sounds onto your phone. By using it you agree to these terms.</li>
+    <li><b>Buying.</b> Heavy Mellow tones are sold by Apple through the iTunes Store. Prices, payment, downloads and refunds are handled by Apple under Apple&rsquo;s own terms. Nothing is sold on this site.</li>
+    <li><b>The music.</b> The sounds, artwork and the Heavy Mellow name belong to Heavy Mellow. Tones you buy are for personal use on your own devices. Please don&rsquo;t resell or redistribute them.</li>
+    <li><b>The preview.</b> The audio on this site is a preview for listening here. It isn&rsquo;t a download.</li>
+    <li><b>Privacy.</b> This site has no accounts, no ads and no tracking cookies. Your browser remembers the last colour theme it showed you, and that stays on your device. Like most websites, the server keeps standard access logs.</li>
+    <li><b>Apple.</b> Heavy Mellow is not affiliated with Apple. iPhone, iTunes Store and App Store are trademarks of Apple Inc. The steps shown here may change when Apple changes its software.</li>
+    <li><b>As is.</b> This site is provided as is, without warranties of any kind.</li>
+    <li><b>Changes.</b> These terms may be updated from time to time. The date above shows the latest version.</li>
+  </ol>
+</main>
+
+<div class="foot">
+  <a href="./">Heavy Mellow</a>
+  <span>Made by hand in LA</span>
+</div>
+
+</body>
+</html>

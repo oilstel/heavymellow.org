@@ -1,0 +1,168 @@
+/* Print: the whole page on one sheet (US Letter or A4, portrait).
+   Loaded only when printing, via <link media="print"> in index.html.
+
+   Black and white only: white paper, black text, the cover as two outlined
+   squares, and the screenshots as black-on-white dithers (images/print-*.png). */
+
+@page { margin: 0.5in; }
+
+:root {
+  --bg: #fff !important;
+  --ink: #000 !important;
+}
+
+html, body {
+  background: #fff !important;
+}
+body {
+  display: block;
+  min-height: 0;
+  font-size: 11pt;
+  line-height: 1.2;
+  color: #000;
+}
+
+/* things that only make sense on a screen */
+.notch,
+.theme-next,
+.player,
+.shots-next,
+.thumb,
+.print-btn,
+.shot img.covers,
+audio,
+.faqs summary svg { display: none !important; }
+
+/* cover on the left, the how-to beside it; screenshots and FAQs across */
+main {
+  display: grid;
+  grid-template-columns: 2in 1fr;
+  column-gap: 0.3in;
+  align-items: start;
+  max-width: none;
+  padding: 0;
+}
+.shots-wrap, .faqs { grid-column: 1 / -1; }
+
+/* the cover: two outlined squares, no colour */
+.cover {
+  background: none;
+  border: 1pt solid #000;
+  cursor: auto;
+}
+.cover i {
+  background: none;
+  border: 1pt solid #000;
+  animation: none !important;
+  transform: none !important;
+}
+
+/* each square is labelled, top left, with its colour's name and hex code
+   (set by the theme script in index.html) */
+.cover, .cover i { position: relative; }
+.cover::before,
+.cover i::before {
+  position: absolute;
+  top: 3pt;
+  left: 4pt;
+  font-size: 6pt;
+  line-height: 1.15;
+  white-space: pre;
+  font-style: normal;
+  color: #000;
+}
+.cover::before { content: var(--outer-label, ""); }
+.cover i::before { content: var(--inner-label, ""); }
+
+.intro {
+  margin: 0;
+  font-size: 17pt;
+}
+.intro button {
+  font-weight: normal !important;
+  text-decoration: none !important;
+}
+.steps {
+  margin-top: 0.6em;
+  font-size: 14pt;
+}
+.steps li > span { background: none !important; }
+
+/* screenshots: side by side, no scrolling, no fade */
+.shots-wrap { margin-top: 0.2in; }
+.shots {
+  gap: 0.25in;
+  overflow: visible;
+  scroll-snap-type: none;
+  -webkit-mask-image: none !important;
+          mask-image: none !important;
+}
+.shots::after { display: none; }
+.shot {
+  width: 1.6in;
+  height: calc(1.6in * 2331 / 1125); /* same crop as on screen: hides the iOS home bar */
+  aspect-ratio: auto;
+  border: 1pt solid #000;
+  border-radius: 8pt;
+  background: #fff;
+}
+/* swap the on-screen dither for the black-and-white print image. These are real
+   <img> elements (hidden on screen) because browsers do not reliably load
+   background images that are only used when printing. */
+.dither { display: none !important; }
+.shot img.print-shot {
+  display: block !important;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+}
+
+/* FAQs: every answer shown, in two columns */
+.faqs {
+  margin-top: 0.2in;
+  columns: 2;
+  column-gap: 0.25in;
+  font-size: 9.5pt;
+}
+.faqs details {
+  margin: 0 0 6pt;
+  border: 0.75pt solid #000;
+  break-inside: avoid;
+}
+.faqs details::details-content {
+  content-visibility: visible;
+  display: block;
+}
+.faqs summary {
+  padding: 4pt 6pt;
+  font-weight: bold;
+}
+.faqs p { padding: 0 6pt 5pt; }
+.faqs a { text-decoration: none; }
+
+/* footer: no gradient, wordmark across the sheet */
+footer {
+  display: block;
+  margin-top: 0.05in;
+  padding: 0;
+  background: none;
+  animation: none;
+  overflow: visible;
+  color: #000;
+}
+footer::before { display: none; }
+.wordmark {
+  margin: 0 !important;
+  font-size: 78pt !important;
+  color: #000;
+}
+.wordmark span { color: #000 !important; } /* letters recoloured on screen print black */
+.weather {
+  margin: 0.08in 0 0;
+}
+.foot {
+  margin-top: 0.05in;
+  padding: 0;
+}

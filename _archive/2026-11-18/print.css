@@ -1,0 +1,249 @@
+/* Print: the how-to on one sheet and every cover on a second.
+   Fits US Letter, A4 and Tabloid, portrait.
+   Loaded only when printing, via <link media="print"> in index.html.
+
+   Black and white only: white paper, black text, the cover as two outlined
+   squares, and the screenshots as black-on-white dithers (images/print-*.png).
+
+   Everything is measured in --in and --pt, which scale with the paper. They are
+   a real inch and point on US Letter, the sheet this layout was designed on. */
+
+@page { margin: 0.5in; }
+
+:root {
+  --bg: #fff !important;
+  --ink: #000 !important;
+  --in: min(100vw / 7.5, 100vh / 10);
+  --pt: calc(var(--in) / 72);
+  --slack: calc(100vh - 10 * var(--in)); /* extra height on sheets taller than Letter's shape */
+}
+
+html, body {
+  background: #fff !important;
+}
+body {
+  display: block;
+  min-height: 0;
+  font-size: calc(11 * var(--pt));
+  line-height: 1.2;
+  color: #000;
+}
+
+/* things that only make sense on a screen */
+.notch,
+.theme-next,
+.player,
+.shots-next,
+.thumb,
+.print-btn,
+.a11y-btn,
+.shot img.covers,
+audio,
+.faqs summary svg { display: none !important; }
+
+/* cover on the left, the how-to beside it; screenshots and FAQs across */
+main {
+  display: grid;
+  grid-template-columns: calc(2 * var(--in)) 1fr;
+  column-gap: calc(0.3 * var(--in));
+  align-items: start;
+  max-width: none;
+  padding: 0;
+}
+.shots-wrap, .faqs { grid-column: 1 / -1; }
+
+/* the cover: two outlined squares, no colour */
+.cover {
+  background: none;
+  border: var(--pt) solid #000;
+  cursor: auto;
+}
+.cover i {
+  background: none;
+  border: var(--pt) solid #000;
+  animation: none !important;
+  transform: none !important;
+}
+
+/* each square is labelled, top left, with its colour's name and hex code
+   (set by the theme script in index.html) */
+.cover, .cover i { position: relative; }
+.cover::before,
+.cover i::before {
+  position: absolute;
+  top: calc(3 * var(--pt));
+  left: calc(4 * var(--pt));
+  font-size: calc(6 * var(--pt));
+  line-height: 1.15;
+  white-space: pre;
+  font-style: normal;
+  color: #000;
+}
+.cover::before { content: var(--outer-label, ""); }
+.cover i::before { content: var(--inner-label, ""); }
+
+.intro {
+  margin: 0;
+  font-size: calc(17 * var(--pt));
+}
+.intro button {
+  font-weight: normal !important;
+  text-decoration: none !important;
+}
+.steps {
+  margin-top: 0;
+  font-size: calc(14 * var(--pt));
+}
+.steps li > span { background: none !important; }
+
+/* section headings, with a rule under each; taller sheets get more space above them */
+.print-heading {
+  display: block;
+  grid-column: 1 / -1;
+  margin: calc(0.32 * var(--in) + var(--slack) / 3) 0 calc(0.12 * var(--in));
+  padding-bottom: calc(3 * var(--pt));
+  border-bottom: var(--pt) solid #000;
+  font-size: calc(12 * var(--pt));
+  font-weight: bold;
+  line-height: 1.2;
+}
+.howto .print-heading { margin-top: calc(0.16 * var(--in)); }
+
+/* second page: every cover colour combination */
+.print-covers {
+  --gap: calc(0.2 * var(--in));
+  --name: calc(20 * var(--pt));
+  --page: calc(100vh - 0.05in);
+  /* 3 across and 4 down, as large as both the width and the height allow */
+  --tile: min((100vw - 2 * var(--gap)) / 3, (var(--page) - var(--name) - 4 * var(--gap)) / 4);
+  display: block;
+  position: relative;
+  height: var(--page);
+  break-before: page;
+}
+/* centred at the foot of the sheet, below the last cover */
+.print-outline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: var(--name);
+  font-weight: bold;
+  line-height: 1;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+  color: transparent;
+  -webkit-text-stroke: calc(0.4 * var(--pt)) #000;
+}
+/* 10 covers and 2 blanks; any height left over is shared above and below the grid */
+.cover-grid {
+  display: grid;
+  grid-template-columns: repeat(3, var(--tile));
+  justify-content: center;
+  gap: var(--gap); /* the same across and down */
+  padding-top: calc((var(--page) - var(--name) - 4 * var(--tile) - 4 * var(--gap)) / 2);
+}
+.cover-grid .cover {
+  aspect-ratio: 1;
+  break-inside: avoid;
+}
+.cover-grid .cover::before,
+.cover-grid .cover i::before { font-size: calc(8 * var(--pt)); }
+
+/* screenshots: side by side, no scrolling, no fade */
+.shots-wrap { margin-top: 0; }
+.shots {
+  position: relative;
+  gap: calc(0.25 * var(--in));
+  overflow: visible;
+  scroll-snap-type: none;
+  -webkit-mask-image: none !important;
+          mask-image: none !important;
+}
+.shots::after { display: none; }
+/* "or" in the gap between the ringtone and alarm screenshots (the third and fourth) */
+.shots::before {
+  content: "or";
+  position: absolute;
+  top: 50%;
+  left: calc((3 * 1.6 + 2 * 0.25) * var(--in));
+  width: calc(0.25 * var(--in));
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: calc(11 * var(--pt));
+}
+.shots .shot[hidden] { display: block; } /* ringtone and alarm both print, whichever tab is open */
+.shot {
+  width: calc(1.6 * var(--in));
+  height: calc(1.6 * var(--in) * 2331 / 1125); /* same crop as on screen: hides the iOS home bar */
+  aspect-ratio: auto;
+  border: var(--pt) solid #000;
+  border-radius: calc(8 * var(--pt));
+  background: #fff;
+}
+/* swap the on-screen dither for the black-and-white print image. These are real
+   <img> elements (hidden on screen) because browsers do not reliably load
+   background images that are only used when printing. */
+.dither { display: none !important; }
+.shot img.print-shot {
+  display: block !important;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+}
+
+/* FAQs: every answer shown, in two columns */
+.faqs {
+  margin-top: 0;
+  columns: 2;
+  column-gap: calc(0.25 * var(--in));
+  font-size: calc(9.5 * var(--pt));
+}
+.faqs details {
+  margin: 0 0 calc(6 * var(--pt));
+  border: calc(0.75 * var(--pt)) solid #000;
+  break-inside: avoid;
+}
+.faqs details::details-content {
+  content-visibility: visible;
+  display: block;
+}
+.faqs summary {
+  padding: calc(4 * var(--pt)) calc(6 * var(--pt));
+  font-weight: bold;
+}
+.faqs p { padding: 0 calc(6 * var(--pt)) calc(5 * var(--pt)); }
+.faqs a { text-decoration: none; }
+
+/* footer: no gradient, no piano, just where and when this was printed */
+footer {
+  display: block;
+  margin-top: calc(0.05 * var(--in));
+  padding: 0;
+  background: none;
+  animation: none;
+  overflow: visible;
+  color: #000;
+  position: static; /* so .foot is placed against the page, not the footer */
+  container-type: normal;
+}
+footer::before { display: none; }
+.tap-hint,
+.wordmark,
+.foot-left { display: none !important; }
+.print-note { display: inline; }
+.foot { /* pinned to the bottom of the first sheet only */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100vh - 1.2em);
+  margin: 0;
+  padding: 0;
+  font-size: calc(9.5 * var(--pt));
+}
