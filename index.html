@@ -12,12 +12,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ef9529'/%3E%3Crect x='14' y='14' width='36' height='36' fill='%233a1eff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="home-icon" sizes="180x180" href="images/home-icon-0.png">
 <script>
   // the flat look is the default; add ?gradient to the address for the moving gradient
   if (/[?&]gradient\b/.test(location.search)) document.documentElement.classList.remove('flat');
 </script>
-<script src="themes.js?v=20261118e"></script>
+<script src="themes.js?v=20261202c"></script>
 <link rel="stylesheet" href="masks.css">
+<link rel="stylesheet" href="bellkiosk.css?v=20261202a">
 <style>
   :root {
     /* default theme; a random one is applied on load by the script in <head> */
@@ -49,7 +51,7 @@
     line-height: 1.15;
   }
 
-  main {
+  main, .faqs-wrap {
     flex: none;
     width: 100%;
     max-width: var(--col);
@@ -58,7 +60,7 @@
   }
 
   /* The iPhone status bar / notch area: the page colour normally, black while
-     the audio is playing or a scan is frozen part-way across the screen. Older Safari uses the
+     the audio is playing. Older Safari uses the
      theme-color meta tag; newer Safari takes the colour of a fixed element at
      the very top of the page, which is what this strip is for. Opened from the
      Home Screen, it fills the whole notch area. */
@@ -72,7 +74,7 @@
     background-color: var(--bg);
     pointer-events: none;
   }
-  .playing .notch, .scanning .notch { background-color: #000; }
+  .playing .notch { background-color: #000; }
   /* the strip only exists on touch devices (phones, tablets), not on desktop */
   :root { --strip: 0px; }
   @media (hover: none) and (pointer: coarse) {
@@ -105,45 +107,19 @@
     pointer-events: none;
   }
   .top > * { position: relative; }
+  /* tap to play (right, pointing up), then find & download (left, pointing down) */
   .top-line {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: flex-start;
-    gap: 0.3em 1em;
     padding: 0.5em var(--gutter) 0;
   }
-  /* Print, the tagline and Accessible share one row; on phones the tagline drops below */
-  .top-bar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: baseline;
-    gap: 0.2em 1em;
-    padding: 0.4em var(--gutter);
-  }
-  .top-bar .print-btn { justify-self: start; }
-  .top-bar .a11y-btn { justify-self: end; }
+  /* the tagline, centred on its own row */
+  .top-bar { padding: 0.4em var(--gutter); }
   .tagline { margin: 0; font: inherit; text-align: center; }
   @media screen and (max-width: 999px) {
-    .top-bar {
-      --bar-pad: 8px;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.1em 1em;
-      padding: 0.2em var(--bar-pad) 0.3em;
-    }
-    .top-bar .print-btn, .top-bar .a11y-btn { font-size: 0.7em; }
-    /* a line from edge to edge under Print and Accessible */
-    .top-bar::before {
-      content: "";
-      grid-column: 1 / -1;
-      grid-row: 2;
-      height: 1px;
-      margin: 0.1em calc(-1 * var(--bar-pad));
-      background: #000;
-    }
+    .top-bar { --bar-pad: 8px; padding: 0.2em var(--bar-pad) 0.3em; }
     .tagline {
-      grid-column: 1 / -1;
-      grid-row: 3;
       /* shrinks on narrow screens so it always fits on one line */
       font-size: min(1em, (100cqw - 2 * var(--bar-pad)) / 15.2);
       white-space: nowrap;
@@ -168,7 +144,7 @@
     aspect-ratio: 1;
     background: var(--inner);
   }
-  /* Player: one cover for every colourway, all playing the same sound */
+  /* Player: one cover for every colourway, each playing its own sound */
   .listen {
     flex: none;
     width: 100%;
@@ -176,6 +152,8 @@
     margin: clamp(64px, 18vw, 112px) auto 0;
     padding: 0 var(--gutter);
   }
+  /* no space for the player while its tiles are commented out */
+  .listen:not(:has(.colorways)) { margin-top: 0; }
   .colorways {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -209,25 +187,8 @@
     /* narrow enough that every inner label breaks between the name and the code */
     .playing .colorways .cover:not(.on) i::before { content: var(--inner-label, ""); right: auto; width: 5.6em; }
   }
-  .player {
-    display: flex;
-    gap: 0.25em;
-    align-items: baseline;
-    margin-top: 0.55em;
-    font-size: 1.75em;
-  }
-  .player button {
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .player time { font-variant-numeric: tabular-nums; }
 
-  /* Instructions, highlighted and centred on top of each screenshot */
+  /* Instructions, on a black bar centred on top of each screenshot, in the page colour */
   .step {
     position: absolute;
     top: 50%;
@@ -238,14 +199,15 @@
     margin: 0;
     padding: 0 0.5em;
     text-align: center;
-    font-size: 0.82em;
-    line-height: 1.3;
+    font-size: min(0.9em, 8.6cqw); /* shrinks with the screenshot so no caption line wraps */
+    line-height: 1.45;
+    white-space: nowrap;
     pointer-events: none;
   }
   .step > span {
-    padding: 0.05em 0.2em;
-    background: var(--outer);
-    color: var(--ink);
+    padding: 0.12em 0.35em;
+    background: #000;
+    color: var(--bg);
     -webkit-box-decoration-break: clone;
             box-decoration-break: clone;
   }
@@ -266,6 +228,13 @@
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    /* room above, below and to the left for the screenshots' shadows (the strip
+       clips anything outside it), taken back by the margins; screenshots still
+       snap flush with the column */
+    --shadow-room: 16px;
+    padding: 16px 0 20px var(--shadow-room);
+    margin: -16px 0 -20px calc(-1 * var(--shadow-room));
+    scroll-padding-left: var(--shadow-room);
     /* screenshots stay inside the column; the next one fades out at the right
        edge. Every screenshot snaps flush with the column's left edge. */
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-r)), transparent calc(100% - var(--fade-r) * .3));
@@ -287,8 +256,9 @@
     color: inherit;
     background: none;
     font-size: inherit;
-    /* square box with the arrow centred in it */
+    /* circle with the arrow centred in it */
     border: 1.5px solid currentColor;
+    border-radius: 50%;
     width: 1.6em;
     height: 1.6em;
     padding: 0;
@@ -304,24 +274,36 @@
   .shots::-webkit-scrollbar { display: none; }
   .shot {
     cursor: pointer;
-    border: 1.5px solid var(--ink);
-    border-radius: 0.5em;
+    /* a slight drop shadow instead of an outline */
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
   }
   .shot {
     position: relative;
     flex: none;
     width: 56%;
     scroll-snap-align: start;
+    container-type: inline-size;
     /* crop the bottom of each screenshot to hide the iOS home bar */
     aspect-ratio: 1125 / 2331;
     overflow: hidden;
+    /* rounded like a phone's screen: the same curve on every corner, so the
+       vertical radius is the horizontal one divided by the frame's height ratio */
+    border-radius: 6% / 2.9%;
   }
   /* The screenshots are 1-bit dithered masks (images/dither-*.png): the light
      pixels take the text colour, the dark pixels take the page colour. The
      grayscale versions are still in images/shot-*.png */
   .shot > [role="img"] { display: block; background: var(--ink); }
-  /* the screenshots are slightly see-through; the instructions on them are not */
-  .shot > [role="img"], .shot img.covers { opacity: 0.72; }
+  /* the screenshots are faded into the page colour so the instructions on them stand out */
+  .shot > [role="img"], .shot img.covers { opacity: 0.38; }
+  /* the last one is the GIF from the old heavymellow.org background, filling the frame */
+  /* the last one is the clip from the old heavymellow.org background, dithered by the
+     script into the same two colours as the other screenshots. The video plays
+     underneath (browsers pause videos that are hidden) and the canvas covers it */
+  .shot > video.clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shot > .clip-shot { position: relative; opacity: 1; background: var(--bg); }
+  html.flat:not(.a11y) .shot > .clip-shot { background: var(--outer); }
+  .clip-shot canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
   .dither {
     display: block;
     width: 100%;
@@ -346,11 +328,12 @@
     image-rendering: pixelated;
   }
 
+  .faqs-wrap { padding-top: 0; }
   /* FAQs: each question is a bordered box that opens to show its answer */
   .faqs { margin-top: 2.8em; }
   .faqs details {
     border: 1.5px solid currentColor;
-    margin-top: 0.25em; /* a little space between boxes */
+    margin-top: 0.7em; /* space between boxes */
   }
   .faqs summary {
     display: flex;
@@ -375,6 +358,13 @@
     margin: 0;
     padding: 0 0.5em 0.5em;
   }
+  /* a line across the box between the question and its answer */
+  @media screen {
+    .faqs p { border-top: 1.5px solid currentColor; padding-top: 0.4em; }
+  }
+  /* a smaller line under an answer, set as fine print */
+  .faqs .fine { display: inline-block; margin-top: 0.3em; font-size: 0.65em; line-height: 1.3; }
+  .faqs .fine:first-child { display: block; margin-top: 0; } /* the whole answer is small */
   .faqs a {
     color: inherit;
     text-decoration: underline;
@@ -390,8 +380,10 @@
     flex-direction: column;
     justify-content: flex-end;
     position: relative;
-    margin-top: clamp(32px, 10vw, 64px);
-    padding-top: clamp(60px, 18vw, 120px);
+    /* the same space below the FAQs as above them (.faqs' margin-top), counting
+       the ticker's own margin (1.4em of its 0.48em text) */
+    margin-top: 0;
+    padding-top: calc(2.8em - 1.4 * 0.48em);
     overflow: hidden;
     container-type: inline-size;
     color: #000; /* footer text sits on the gradient, not the page colour */
@@ -426,8 +418,50 @@
     width: clamp(180px, 22cqw, 280px);
     height: auto;
     margin: 0 48px 0 auto;
-    pointer-events: none;
   }
+
+  /* handwritten note under that one; its arrow points down at the screenshots */
+  .find-hint {
+    display: block;
+    flex: none;
+    width: min(100%, clamp(420px, 60cqw, 760px));
+    height: auto;
+    margin: 1.6em auto 0;
+  }
+  /* the same words as real text, invisible but laid over each handwritten note,
+     so they can be selected, copied, searched and read aloud */
+  .tap-hint text, .find-hint text, .tel-big text {
+    fill: transparent;
+    stroke: none;
+    font: 110px "Times New Roman", Times, serif;
+    -webkit-user-select: text;
+            user-select: text;
+  }
+  .tap-hint text { font-size: 44px; }
+  .tel-big text { font-size: 240px; }
+
+  /* the hotline, hand drawn, at the very end, after the footer */
+  .tel-big {
+    display: block;
+    flex: none;
+    /* the gap above the drawing (1807 x 764) is half of what would make
+       everything below the ticker one screen tall */
+    --w: min(100%, clamp(160px, 26vw, 340px));
+    --under: calc(clamp(56px, 14vw, 104px) + env(safe-area-inset-bottom));
+    --tall: calc(clamp(160px, 26vw, 340px) * 764 / 1807);
+    width: var(--w);
+    margin: calc((100vh - var(--tall) - var(--under)) / 2) auto var(--under);
+    margin-top: calc((100lvh - var(--tall) - var(--under)) / 2);
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* fades in when scrolled to (the script adds these classes) */
+  .tel-big.fades { opacity: 0; transition: opacity 2s ease; }
+  .tel-big.fades.seen { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .tel-big.fades { opacity: 1; transition: none; } }
+  .tel-big svg { display: block; width: 100%; height: auto; }
+  /* keeps the lines from going faint at small sizes */
+  .tel-big path { vector-effect: non-scaling-stroke; stroke-width: 0.9px; }
 
   .wordmark {
     margin: 0;
@@ -448,7 +482,7 @@
   }
   .wordmark span + span { margin-left: -1px; } /* neighbours share one line */
   .wordmark span { -webkit-tap-highlight-color: transparent; }
-  /* set by the script, not :hover, so the theme sweep's copy of the page shows it too */
+  /* set by the script, not :hover, so a tap keeps it lit for a moment */
   .wordmark span.lit { background: var(--bg-opposite); color: #00e; } /* hyperlink blue */
   .wordmark .row { display: inline-block; font-style: normal; }
   .wordmark .row + .row { margin-left: -1px; }
@@ -472,10 +506,62 @@
   }
   /* a line from edge to edge above the time of day */
   @media screen {
-    .foot { border-top: 1px solid currentColor; padding-top: 0.6em; }
+    .foot { align-items: center; border-top: 1px solid currentColor; padding-top: 0.6em; font-size: 0.48em; }
   }
   footer a { color: inherit; text-decoration: none; }
   footer a:hover, .print-btn:hover, .a11y-btn:hover { text-decoration: underline; }
+  /* Print, Contrast and the hotline, hand drawn */
+  .foot-icons { display: inline-flex; align-items: center; }
+  .foot-icons .hand { display: block; width: auto; height: 0.85em; }
+  .foot-icons .hand path { vector-effect: non-scaling-stroke; stroke-width: 0.9px; }
+  /* the icons are small; the padding keeps them easy to tap */
+  .foot-icons button, .foot-icons a { display: block; padding: 0.9em 0.3em; margin: -0.7em -0.3em; }
+  .foot-icons .print-btn { display: flex; align-items: center; gap: 1em; }
+  /* hyperlink blue on hover, like the wordmark's letters; mouse only, so a tap
+     on a phone doesn't leave an icon stuck blue */
+  @media (hover: hover) {
+    .foot-icons button:hover, .foot-icons a:hover { color: #00e; }
+    /* Contrast mode is white on black, where that blue is too dark to see */
+    .a11y .foot-icons button:hover, .a11y .foot-icons a:hover { color: #7da7ff; }
+  }
+  .foot-icons button:focus-visible, .foot-icons a:focus-visible { color: #00e; }
+  .a11y .foot-icons button:focus-visible, .a11y .foot-icons a:focus-visible { color: #7da7ff; }
+  /* the footer is a ticker: the script repeats the set to fill the window, and the
+     row slides left by exactly one set, so the loop has no seam */
+  @media screen {
+    .foot { flex-wrap: nowrap; justify-content: flex-start; padding-left: 0; padding-right: 0; }
+    .ticker { display: flex; flex: none; width: max-content; animation: ticker 12s linear infinite; }
+    .ticker-set { display: flex; flex: none; align-items: center; gap: 1em; padding-right: 1em; white-space: nowrap; }
+    /* holds still so the links are easy to press */
+    .ticker:has(:focus-visible) { animation-play-state: paused; }
+    @media (hover: hover) { .ticker:hover { animation-play-state: paused; } }
+  }
+  /* a bullet between two words with no drawing between them */
+  .temp:not([hidden]) + .viral::before { content: '\2022'; margin-right: 1em; }
+  /* Bell Kiosk's drawings; the script changes which one shows */
+  .made-by { display: inline-flex; align-items: center; gap: 0.4em; }
+  .bk {
+    width: 1.05em;
+    height: 0.85em; /* same height as the other icons */
+    background: currentColor;
+    -webkit-mask: var(--bk, var(--bk-0)) center / contain no-repeat;
+            mask: var(--bk, var(--bk-0)) center / contain no-repeat;
+  }
+  .blink { animation: blink 1.2s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  /* the blinking line takes turns between three sayings, stacked in one spot that is
+     as wide as the longest, so the ticker doesn't jump when they change */
+  .blink { display: inline-grid; justify-items: center; }
+  .blink > span { grid-area: 1 / 1; visibility: hidden; }
+  .blink > .on { visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+  @keyframes ticker { to { transform: translateX(calc(-1 * var(--set, 0px))); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker { animation: none !important; }
+    .ticker-set.copy { display: none !important; }
+    .foot { justify-content: center !important; }
+    .ticker-set { padding-right: 0 !important; }
+  }
   .print-note, .print-heading, .print-covers, .print-title { display: none; } /* print.css shows them */
   .print-btn, .a11y-btn {
     font: inherit;
@@ -494,37 +580,13 @@
       --gutter: 28px;
     }
     body { font-size: 34px; }
-    footer { margin-top: 64px; }
-  }
-
-  /* Theme sweep: playing a cover scans its theme in from left to right across
-     the whole window, over the length of the sound. The script puts a live copy of the page, in the next theme,
-     on top of the real one and this reveals it from the left. Left of the edge is
-     the next theme, right of it the current one, and both sides stay live. */
-  .theme-next {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    pointer-events: none;
-    background: var(--bg);
-    color: var(--ink);
-    animation: sweep 26s linear both; /* the script sets this to the length of the audio */
-  }
-  .theme-next .shots { scroll-snap-type: none; overflow: hidden; }
-  @keyframes sweep {
-    from { clip-path: inset(0 100% 0 0); }
-    to   { clip-path: inset(0 0 0 0); }
   }
 
   /* Accessible mode: the whole site white on black, and the cover drawn as two
      outlined squares labelled with their colours. Toggled from the footer;
      screen only, so printing is unaffected. */
   @media screen {
-    html.a11y,
-    html.a11y .theme-next {
+    html.a11y {
       --bg: #000 !important;
       --bg-opposite: #fff !important;
       --ink: #fff !important;
@@ -569,7 +631,6 @@
     }
     .a11y .top::before,
     .a11y footer::before { display: none; }
-    .a11y .top-bar::before { background: #fff; }
     .a11y .wordmark,
     .a11y .wordmark span { color: #fff !important; border-color: #fff; }
     .a11y .wordmark span.lit { color: #000 !important; }
@@ -589,20 +650,28 @@
     html.flat .top::before, html.flat footer::before { display: none; }
     /* no fade to make room for, so the screenshots sit a little higher */
     html.flat .top { padding-bottom: calc(var(--fade) * 0.5); }
-    html.flat:not(.a11y), html.flat:not(.a11y) body, html.flat:not(.a11y) .theme-next { background: var(--outer); }
+    html.flat:not(.a11y), html.flat:not(.a11y) body { background: var(--outer); }
     html.flat:not(.a11y) .dither { background: var(--outer); }
-    html.flat:not(.a11y) body:not(.playing):not(.scanning) .notch { background-color: var(--outer); }
-    /* the selected cover is lifted off the page, and so is the cover of the
-       theme still showing, which would otherwise vanish until the sweep passes */
-    html.flat:not(.a11y) .colorways .cover[data-selected],
-    html.flat:not(.a11y) body:not(.playing) .colorways .cover[data-showing] {
+    /* the page is in the header colour here, so the captions are too */
+    html.flat:not(.a11y) .step > span { color: var(--caption); }
+    /* Yukon's page is nearly black, so its header, wordmark and footer use its grey */
+    html.flat.near-black:not(.a11y) .top,
+    html.flat.near-black:not(.a11y) .wordmark,
+    html.flat.near-black:not(.a11y) footer { color: var(--ink); }
+    html.flat.near-black:not(.a11y) .wordmark span { border-color: var(--ink); }
+    html.flat.near-black:not(.a11y) .wordmark .row span:not(:last-child) { border-right-color: transparent; }
+    @media (max-width: 600px) { html.flat.near-black:not(.a11y) .wordmark .row:first-child > span { border-bottom-color: transparent; } }
+    html.flat.near-black:not(.a11y) .wordmark span.lit { color: #00e; }
+    html.flat:not(.a11y) body:not(.playing) .notch { background-color: var(--outer); }
+    /* the cover of the theme showing is lifted off the page */
+    html.flat:not(.a11y) .colorways .cover[data-selected] {
       position: relative;
       z-index: 1;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
     }
   }
 </style>
-<link rel="stylesheet" href="print.css?v=20261118g" media="print">
+<link rel="stylesheet" href="print.css?v=20261202i" media="print">
 </head>
 <body>
 
@@ -610,13 +679,12 @@
 
 <header class="top">
   <div class="top-bar">
-    <button type="button" class="print-btn">Print</button>
     <h1 class="tagline">Human-made sounds for your phone</h1>
-    <button type="button" class="a11y-btn" aria-pressed="false">Contrast</button>
   </div>
   <p class="wordmark">Heavy Mellow</p>
   <div class="top-line">
-  <svg class="tap-hint" viewBox="-349 528 503 112" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="matrix(1 0 0 -1 0 1222)"><path d="M-279.322 610.506 L-278.503 608.803 L-275.819 606.965 L-276.399 607.9 L-278.812 608.859 L-284.716 612.585 L-295.603 621.304 L-296.572 622.719 L-298.065 623.747 L-300.834 626.503 L-311.919 639.607 L-314.326 643.142 L-315.46 645.467 L-319.172 650.01 L-321.428 653.898 L-325.499 659.463 L-328.244 664.644 L-329.126 667.314 L-329.612 667.815 L-329.476 668.06 L-329.804 668.383 L-329.922 668.119 L-330.238 668.313"/><path d="M-342.663 662.827 L-343.063 662.516 L-342.747 662.349 L-342.872 662.568 L-342.222 663.038 L-342.366 664.656 L-341.769 665.595 L-341.032 667.943 L-341.099 668.699 L-339.856 673.935 L-339.645 676.957 L-341.041 686.242 L-340.385 688.779 L-339.868 689.088 L-340.308 689.431 L-339.802 689.735 L-338.703 688.636 L-337.167 687.728 L-336.923 687.124 L-335.859 686.391 L-329.426 680.017 L-327.929 679.145 L-323.37 675.123 L-322.074 674.511 L-320.225 672.72 L-320.17 672.34 L-319.524 672.009"/><path d="M-343.687 659.527 L-345.115 659.304 L-344.823 659.777 L-345.207 659.735 L-344.915 659.571 L-345.216 659.486 L-344.695 659.481 L-344.828 659.822 L-344.494 660.276 L-331.193 664.51 L-326.286 666.851 L-321.063 668.435 L-318.835 669.897 L-316.57 670.629 L-316.774 670.711 L-316.423 670.821 L-316.801 670.77 L-315.554 671.314 L-315.998 671.589"/></g><path d="M-227.627 595.978 L-227.733 595.55 L-227.347 595.323 L-227.624 594.755 L-227.284 594.948 L-227.568 595.01 L-227.845 595.949 L-228.139 609.042 L-228.704 612.466 L-228.442 614.137 L-229.682 618.843 L-230.013 622.75 L-230.489 623.345 L-230.174 624.877"/><path d="M-240.484 597.309 L-241.663 595.679 L-241.012 595.467 L-241.339 595.419 L-239.95 595.563 L-232.771 594.834 L-227.285 593.821 L-221.449 591.784 L-214.57 588.122 L-210.814 587.089"/><path d="M-201.153 599.24 L-200.994 598.055 L-200.653 597.668 L-200.926 597.096 L-201.343 600.809 L-202.354 604.821 L-203.291 607.085 L-204.33 611.01 L-205.104 612.53 L-205.66 615.295 L-206.678 617.064 L-208.66 622.811 L-208.856 624.164 L-208.604 624.586"/><path d="M-203.342 603.094 L-203.587 601.701 L-203.343 602.725 L-200.473 608.271 L-200.224 609.443 L-199.06 611.583 L-196.505 618.039 L-196.138 619.754 L-196.098 623.071"/><path d="M-206.645 613.972 L-207.242 613.483 L-207.223 613.052 L-196.826 612.716"/><path d="M-174.682 598.756 L-176.041 600.382 L-175.753 600.72 L-175.672 603.201 L-176.125 610.801 L-176.483 612.126 L-176.347 614.791 L-176.64 615.811 L-176.635 618.132 L-177.144 619.002 L-177.059 621.193 L-177.929 623.006"/><path d="M-180.307 599.384 L-181.399 598.269 L-181.572 595.755 L-179.555 593.284 L-177.033 592.275 L-172.465 591.391 L-164.902 590.895 L-161.049 591.23 L-158.585 592.261 L-158.077 592.725 L-158.127 593.626 L-161.482 599.334 L-165.754 603.561 L-170.002 606.703"/><path d="M-108.352 592.455 L-108.677 592.334 L-108.761 592.881 L-109.073 597.627 L-112.108 609.099 L-113.127 617.218 L-113.846 619.7 L-114.884 621.178"/><path d="M-117.898 598.242 L-119.042 595.388 L-118.347 594.806 L-118.674 594.485 L-118.519 594.21 L-116.406 594.788 L-113.829 594.792 L-109.66 594.234 L-104.651 593.087 L-96.4368 589.771 L-94.2791 589.508 L-91.6184 589.826"/><path d="M-84.5065 600.045 L-85.0175 599.683 L-85.3264 598.832 L-87.9937 601.162 L-93.1312 608.408 L-94.9856 612.086 L-94.8751 614.139 L-94.3025 614.555 L-93.089 614.869 L-90.0435 614.51 L-86.746 612.969 L-82.2831 609.721 L-79.2252 606.852 L-78.4408 605.175 L-83.4669 600.858 L-84.286 600.351 L-85.9423 600.281"/><path d="M-27.6421 593.175 L-28.2648 593.379 L-27.9907 594.461 L-28.7576 596.756 L-28.8047 598.449 L-32.4946 609.733 L-33.648 615.571 L-34.3552 616.725 L-34.2615 619.128 L-34.5509 621.589 L-35.208 623.565 L-34.9844 623.604"/><path d="M-33.8829 595.101 L-35.4987 591.276 L-35.236 590.835 L-35.4719 589.305 L-34.7957 587.955 L-34.0499 587.37 L-29.7614 585.599 L-24.6925 583.947 L-18.8016 582.753 L-15.1221 582.682 L-12.176 583.785 L-11.1859 584.507 L-9.7569 586.108 L-9.0387 588.162 L-9.28644 589.37 L-12.1377 593.346 L-15.9362 596.887 L-28.0278 606.687 L-30.4422 607.825 L-31.7529 607.987"/><path d="M4.86597 589.225 L4.987 589.723 L4.56165 590.005 L4.60132 590.617 L4.04944 591.085 L4.27032 592.202 L3.66162 594.912 L3.08594 595.875 L2.88098 597.52 L1.13055 601.829 L-2.81415 609.19 L-4.58417 612 L-8.29944 616.799 L-9.91278 619.628 L-10.2646 622.206 L-9.38751 623.492 L-6.4848 623.862 L0.909851 623.123 L9.28455 621.104 L11.8177 620.152 L13.8553 618.2"/><path d="M30.8474 587.808 L29.9113 592.676 L29.114 594.974 L28.0823 596.497 L26.5766 599.894 L23.178 605.511 L20.743 611.208 L19.1451 613.73"/><path d="M35.0436 592.883 L34.7297 592.614 L34.9863 592.511 L35.1522 593.17 L35.3344 595.291 L37.318 601.454 L37.3642 602.573 L40.079 608.81 L40.787 611.792 L40.673 614.104 L38.2087 618.012"/><path d="M24.4595 612.422 L22.9833 610.696 L23.3478 610.6 L23.166 610.106 L24.1312 610.145 L34.4998 607.772 L38.4028 606.7 L41.5964 605.109"/><path d="M54.7753 593.676 L54.9198 594.268 L54.4039 594.94 L54.7064 596.262 L54.6743 603.635 L55.1562 604.589 L55.8855 604.858 L59.0726 604.187 L63.1988 601.647 L69.6007 595.789 L71.108 593.968 L73.2618 587.778 L74.2905 586.18 L74.3016 586.92 L73.9176 587.35 L74.2181 587.668 L73.7146 587.856 L73.9764 588.119 L73.4539 588.399 L73.3677 595.168 L71.9482 605.779 L71.5092 615.301 L71.7365 626.789 L71.3688 627.831 L71.6924 630.478 L71.5104 633.46 L71.0461 635.273 L71.8921 631.482 L71.8414 629.426"/><path d="M113.077 579.992 L111.743 579.533 L112.638 579.585 L112.211 579.719 L112.726 579.845 L114.161 579.571 L113.765 579.593 L114.012 579.295 L115.565 578.691 L130.327 574.179 L136.56 573.011 L146.91 570.072 L146.354 570.531 L140.064 571.394 L129.53 574.333 L122.804 575.234 L122.559 575.399 L123.244 575.605 L127.682 575.428 L136.724 572.753 L145.893 568.94 L146.802 568.874 L146.245 569.336 L140.49 571.735 L137.194 572.352 L134.805 571.883 L133.611 572.215"/><path d="M107.011 583.173 L108.424 582.886 L109.293 582.362 L109.349 581.376 L109.044 581.153 L108.65 581.556 L109.737 581.7 L109.273 581.838 L109.401 582.15 L109.116 582.418 L109.45 582.641 L109.166 584.208 L109.635 585.989 L109.361 586.95 L109.813 589.375 L109.342 590.348 L109.695 591.773 L109.705 594.363 L109.378 599.207 L109.076 599.616 L109.405 600.881 L108.971 601.394 L109.362 602.008 L109.004 602.177 L109.292 602.858 L109.11 603.038 L109.502 602.816 L109.164 601.672 L109.773 596.495 L109.604 595.397 L110.824 585.709 L110.265 584.515 L109.768 584.355 L109.691 584.931 L110.163 585.434 L110.394 587.633 L110.41 592.48 L109.895 593.534 L110.298 595.756 L109.993 599.861 L110.09 604.71 L109.947 604.979 L109.395 604.779 L109.014 603.415 L109.549 599.523 L109.319 599.459 L109.081 600.444 L109.46 601.167 L108.769 602.401 L108.846 603.223 L107.551 605.26 L107.242 606.349 L107.944 608.75 L107.734 609.486 L106.32 610.65"/><path d="M103.317 618.229 L103.184 617.723 L103.411 617.791 L103.078 617.763 L103.832 617.824 L104.019 617.305 L103.998 616.73 L103.553 616.664 L103.515 617.457 L103.92 617.819 L101.944 620.568 L102.181 621.003 L101.728 621.239 L101.816 621.504 L100.379 622.386 L98.3989 623.099 L97.4635 623.132 L95.7894 621.174 L95.6567 620.153 L95.9278 619.643 L95.5959 619.341 L96.1241 618.767 L95.6667 618.564 L96.1372 618.324 L95.9956 618.565 L95.4009 617.486 L95.7685 617.297 L95.7927 618.001 L96.1158 618.258 L95.7206 618.485 L95.9602 618.866 L95.2353 620.319 L95.5525 620.227 L95.9445 620.602 L97.3241 620.485 L99.1891 619.702 L99.913 618.965 L99.5531 618.694 L98.8981 616.558 L98.2154 616.109 L96.3101 616.084 L95.3757 616.332 L95.1683 616.722 L94.9774 618.922 L95.4753 619.48 L96.5273 619.473 L100.461 617.816 L103.148 615.475 L102.87 615.038 L102.1 614.913 L100.929 614.135 L99.8391 614.086 L98.6042 614.247 L97.9137 615.074 L96.3454 618.844 L96.5414 619.527 L97.2178 620.207 L98.6041 620.25 L100.755 619.23 L102.135 618.009 L103.725 616.163 L104.339 615.1 L104.229 614.648 L102.672 614.562 L101.329 614.911 L100.32 615.726 L98.6371 618.151 L98.8088 618.401 L99.744 618.072"/><path d="M146.558 572.493 L146.544 571.017 L147.003 570.526 L147.302 570.716 L146.875 572.913 L148.5 582.999 L148.745 592.702 L149.364 595.654 L149.044 595.649 L149.186 580.475 L148.511 579.63 L148.193 579.896 L148.419 579.986 L147.853 580.061 L148.44 580.576 L149.817 594.943 L149.211 601.451 L149.928 601.323 L149.528 601.319 L149.729 601.43 L149.397 601.523 L149.749 601.666 L148.842 602.527 L148.372 603.922 L148.735 603.963 L147.817 604.808 L147.863 605.169 L147.501 605.375 L147.692 605.685 L146.835 607.144 L145.939 607.279 L143.79 608.672 L139.784 610.344 L137.781 611.055 L136.831 611.078 L134.515 609.846 L134.55 609.364 L136.463 606.695"/><path d="M137.005 605.036 L136.77 604.624 L135.93 605.122 L135.177 605.162 L136.423 604.971 L136.282 608.877 L137.315 610.57 L139.169 611.545 L140.382 611.649 L142.242 611.156 L142.847 610.724 L143.475 609.445 L140.594 606.535 L139.688 606.165 L138.371 607.907 L137.767 608.106 L137.693 608.718 L138.006 608.936 L137.922 609.936 L139.328 611.434 L141.488 611.2 L143.932 610.089 L145.153 609.095 L145.845 607.669 L145.622 607.213 L143.858 605.971 L142.063 605.534 L141.403 605.668 L138.748 607.514 L138.161 609.317 L137.799 609.569 L138.166 609.871 L137.879 609.937 L138.533 609.919 L142.602 607.322 L144.542 605.495 L144.563 605.2 L143.952 605.084 L142.867 604.156 L142.981 603.815 L141.812 603.074 L141.935 602.765 L140.968 602.514 L139.133 603.17 L137.863 605.336 L136.195 607.158 L135.667 608.458 L135.954 609.016 L136.594 609.224 L136.419 609.33 L137.504 609.233 L139.303 608.424 L141.407 606.641 L142.155 605.345 L141.897 604.933 L140.806 604.041 L138.851 603.103 L137.862 603.362 L137.191 603.762 L135.966 605.577 L135.268 607.227 L135.096 608.891 L135.62 609.675 L136.066 609.776 L137.983 609.508 L140.67 607.814 L142.811 605.861 L142.872 605.243 L139.568 606.407 L137.575 607.576"/></svg>
+  <svg class="tap-hint" viewBox="-349 528 503 112" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g transform="matrix(1 0 0 -1 0 1222)"><path d="M-279.322 610.506 L-278.503 608.803 L-275.819 606.965 L-276.399 607.9 L-278.812 608.859 L-284.716 612.585 L-295.603 621.304 L-296.572 622.719 L-298.065 623.747 L-300.834 626.503 L-311.919 639.607 L-314.326 643.142 L-315.46 645.467 L-319.172 650.01 L-321.428 653.898 L-325.499 659.463 L-328.244 664.644 L-329.126 667.314 L-329.612 667.815 L-329.476 668.06 L-329.804 668.383 L-329.922 668.119 L-330.238 668.313"/><path d="M-342.663 662.827 L-343.063 662.516 L-342.747 662.349 L-342.872 662.568 L-342.222 663.038 L-342.366 664.656 L-341.769 665.595 L-341.032 667.943 L-341.099 668.699 L-339.856 673.935 L-339.645 676.957 L-341.041 686.242 L-340.385 688.779 L-339.868 689.088 L-340.308 689.431 L-339.802 689.735 L-338.703 688.636 L-337.167 687.728 L-336.923 687.124 L-335.859 686.391 L-329.426 680.017 L-327.929 679.145 L-323.37 675.123 L-322.074 674.511 L-320.225 672.72 L-320.17 672.34 L-319.524 672.009"/><path d="M-343.687 659.527 L-345.115 659.304 L-344.823 659.777 L-345.207 659.735 L-344.915 659.571 L-345.216 659.486 L-344.695 659.481 L-344.828 659.822 L-344.494 660.276 L-331.193 664.51 L-326.286 666.851 L-321.063 668.435 L-318.835 669.897 L-316.57 670.629 L-316.774 670.711 L-316.423 670.821 L-316.801 670.77 L-315.554 671.314 L-315.998 671.589"/></g><path d="M-227.627 595.978 L-227.733 595.55 L-227.347 595.323 L-227.624 594.755 L-227.284 594.948 L-227.568 595.01 L-227.845 595.949 L-228.139 609.042 L-228.704 612.466 L-228.442 614.137 L-229.682 618.843 L-230.013 622.75 L-230.489 623.345 L-230.174 624.877"/><path d="M-240.484 597.309 L-241.663 595.679 L-241.012 595.467 L-241.339 595.419 L-239.95 595.563 L-232.771 594.834 L-227.285 593.821 L-221.449 591.784 L-214.57 588.122 L-210.814 587.089"/><path d="M-201.153 599.24 L-200.994 598.055 L-200.653 597.668 L-200.926 597.096 L-201.343 600.809 L-202.354 604.821 L-203.291 607.085 L-204.33 611.01 L-205.104 612.53 L-205.66 615.295 L-206.678 617.064 L-208.66 622.811 L-208.856 624.164 L-208.604 624.586"/><path d="M-203.342 603.094 L-203.587 601.701 L-203.343 602.725 L-200.473 608.271 L-200.224 609.443 L-199.06 611.583 L-196.505 618.039 L-196.138 619.754 L-196.098 623.071"/><path d="M-206.645 613.972 L-207.242 613.483 L-207.223 613.052 L-196.826 612.716"/><path d="M-174.682 598.756 L-176.041 600.382 L-175.753 600.72 L-175.672 603.201 L-176.125 610.801 L-176.483 612.126 L-176.347 614.791 L-176.64 615.811 L-176.635 618.132 L-177.144 619.002 L-177.059 621.193 L-177.929 623.006"/><path d="M-180.307 599.384 L-181.399 598.269 L-181.572 595.755 L-179.555 593.284 L-177.033 592.275 L-172.465 591.391 L-164.902 590.895 L-161.049 591.23 L-158.585 592.261 L-158.077 592.725 L-158.127 593.626 L-161.482 599.334 L-165.754 603.561 L-170.002 606.703"/><path d="M-108.352 592.455 L-108.677 592.334 L-108.761 592.881 L-109.073 597.627 L-112.108 609.099 L-113.127 617.218 L-113.846 619.7 L-114.884 621.178"/><path d="M-117.898 598.242 L-119.042 595.388 L-118.347 594.806 L-118.674 594.485 L-118.519 594.21 L-116.406 594.788 L-113.829 594.792 L-109.66 594.234 L-104.651 593.087 L-96.4368 589.771 L-94.2791 589.508 L-91.6184 589.826"/><path d="M-84.5065 600.045 L-85.0175 599.683 L-85.3264 598.832 L-87.9937 601.162 L-93.1312 608.408 L-94.9856 612.086 L-94.8751 614.139 L-94.3025 614.555 L-93.089 614.869 L-90.0435 614.51 L-86.746 612.969 L-82.2831 609.721 L-79.2252 606.852 L-78.4408 605.175 L-83.4669 600.858 L-84.286 600.351 L-85.9423 600.281"/><path d="M-27.6421 593.175 L-28.2648 593.379 L-27.9907 594.461 L-28.7576 596.756 L-28.8047 598.449 L-32.4946 609.733 L-33.648 615.571 L-34.3552 616.725 L-34.2615 619.128 L-34.5509 621.589 L-35.208 623.565 L-34.9844 623.604"/><path d="M-33.8829 595.101 L-35.4987 591.276 L-35.236 590.835 L-35.4719 589.305 L-34.7957 587.955 L-34.0499 587.37 L-29.7614 585.599 L-24.6925 583.947 L-18.8016 582.753 L-15.1221 582.682 L-12.176 583.785 L-11.1859 584.507 L-9.7569 586.108 L-9.0387 588.162 L-9.28644 589.37 L-12.1377 593.346 L-15.9362 596.887 L-28.0278 606.687 L-30.4422 607.825 L-31.7529 607.987"/><path d="M4.86597 589.225 L4.987 589.723 L4.56165 590.005 L4.60132 590.617 L4.04944 591.085 L4.27032 592.202 L3.66162 594.912 L3.08594 595.875 L2.88098 597.52 L1.13055 601.829 L-2.81415 609.19 L-4.58417 612 L-8.29944 616.799 L-9.91278 619.628 L-10.2646 622.206 L-9.38751 623.492 L-6.4848 623.862 L0.909851 623.123 L9.28455 621.104 L11.8177 620.152 L13.8553 618.2"/><path d="M30.8474 587.808 L29.9113 592.676 L29.114 594.974 L28.0823 596.497 L26.5766 599.894 L23.178 605.511 L20.743 611.208 L19.1451 613.73"/><path d="M35.0436 592.883 L34.7297 592.614 L34.9863 592.511 L35.1522 593.17 L35.3344 595.291 L37.318 601.454 L37.3642 602.573 L40.079 608.81 L40.787 611.792 L40.673 614.104 L38.2087 618.012"/><path d="M24.4595 612.422 L22.9833 610.696 L23.3478 610.6 L23.166 610.106 L24.1312 610.145 L34.4998 607.772 L38.4028 606.7 L41.5964 605.109"/><path d="M54.7753 593.676 L54.9198 594.268 L54.4039 594.94 L54.7064 596.262 L54.6743 603.635 L55.1562 604.589 L55.8855 604.858 L59.0726 604.187 L63.1988 601.647 L69.6007 595.789 L71.108 593.968 L73.2618 587.778 L74.2905 586.18 L74.3016 586.92 L73.9176 587.35 L74.2181 587.668 L73.7146 587.856 L73.9764 588.119 L73.4539 588.399 L73.3677 595.168 L71.9482 605.779 L71.5092 615.301 L71.7365 626.789 L71.3688 627.831 L71.6924 630.478 L71.5104 633.46 L71.0461 635.273 L71.8921 631.482 L71.8414 629.426"/><path d="M113.077 579.992 L111.743 579.533 L112.638 579.585 L112.211 579.719 L112.726 579.845 L114.161 579.571 L113.765 579.593 L114.012 579.295 L115.565 578.691 L130.327 574.179 L136.56 573.011 L146.91 570.072 L146.354 570.531 L140.064 571.394 L129.53 574.333 L122.804 575.234 L122.559 575.399 L123.244 575.605 L127.682 575.428 L136.724 572.753 L145.893 568.94 L146.802 568.874 L146.245 569.336 L140.49 571.735 L137.194 572.352 L134.805 571.883 L133.611 572.215"/><path d="M107.011 583.173 L108.424 582.886 L109.293 582.362 L109.349 581.376 L109.044 581.153 L108.65 581.556 L109.737 581.7 L109.273 581.838 L109.401 582.15 L109.116 582.418 L109.45 582.641 L109.166 584.208 L109.635 585.989 L109.361 586.95 L109.813 589.375 L109.342 590.348 L109.695 591.773 L109.705 594.363 L109.378 599.207 L109.076 599.616 L109.405 600.881 L108.971 601.394 L109.362 602.008 L109.004 602.177 L109.292 602.858 L109.11 603.038 L109.502 602.816 L109.164 601.672 L109.773 596.495 L109.604 595.397 L110.824 585.709 L110.265 584.515 L109.768 584.355 L109.691 584.931 L110.163 585.434 L110.394 587.633 L110.41 592.48 L109.895 593.534 L110.298 595.756 L109.993 599.861 L110.09 604.71 L109.947 604.979 L109.395 604.779 L109.014 603.415 L109.549 599.523 L109.319 599.459 L109.081 600.444 L109.46 601.167 L108.769 602.401 L108.846 603.223 L107.551 605.26 L107.242 606.349 L107.944 608.75 L107.734 609.486 L106.32 610.65"/><path d="M103.317 618.229 L103.184 617.723 L103.411 617.791 L103.078 617.763 L103.832 617.824 L104.019 617.305 L103.998 616.73 L103.553 616.664 L103.515 617.457 L103.92 617.819 L101.944 620.568 L102.181 621.003 L101.728 621.239 L101.816 621.504 L100.379 622.386 L98.3989 623.099 L97.4635 623.132 L95.7894 621.174 L95.6567 620.153 L95.9278 619.643 L95.5959 619.341 L96.1241 618.767 L95.6667 618.564 L96.1372 618.324 L95.9956 618.565 L95.4009 617.486 L95.7685 617.297 L95.7927 618.001 L96.1158 618.258 L95.7206 618.485 L95.9602 618.866 L95.2353 620.319 L95.5525 620.227 L95.9445 620.602 L97.3241 620.485 L99.1891 619.702 L99.913 618.965 L99.5531 618.694 L98.8981 616.558 L98.2154 616.109 L96.3101 616.084 L95.3757 616.332 L95.1683 616.722 L94.9774 618.922 L95.4753 619.48 L96.5273 619.473 L100.461 617.816 L103.148 615.475 L102.87 615.038 L102.1 614.913 L100.929 614.135 L99.8391 614.086 L98.6042 614.247 L97.9137 615.074 L96.3454 618.844 L96.5414 619.527 L97.2178 620.207 L98.6041 620.25 L100.755 619.23 L102.135 618.009 L103.725 616.163 L104.339 615.1 L104.229 614.648 L102.672 614.562 L101.329 614.911 L100.32 615.726 L98.6371 618.151 L98.8088 618.401 L99.744 618.072"/><path d="M146.558 572.493 L146.544 571.017 L147.003 570.526 L147.302 570.716 L146.875 572.913 L148.5 582.999 L148.745 592.702 L149.364 595.654 L149.044 595.649 L149.186 580.475 L148.511 579.63 L148.193 579.896 L148.419 579.986 L147.853 580.061 L148.44 580.576 L149.817 594.943 L149.211 601.451 L149.928 601.323 L149.528 601.319 L149.729 601.43 L149.397 601.523 L149.749 601.666 L148.842 602.527 L148.372 603.922 L148.735 603.963 L147.817 604.808 L147.863 605.169 L147.501 605.375 L147.692 605.685 L146.835 607.144 L145.939 607.279 L143.79 608.672 L139.784 610.344 L137.781 611.055 L136.831 611.078 L134.515 609.846 L134.55 609.364 L136.463 606.695"/><path d="M137.005 605.036 L136.77 604.624 L135.93 605.122 L135.177 605.162 L136.423 604.971 L136.282 608.877 L137.315 610.57 L139.169 611.545 L140.382 611.649 L142.242 611.156 L142.847 610.724 L143.475 609.445 L140.594 606.535 L139.688 606.165 L138.371 607.907 L137.767 608.106 L137.693 608.718 L138.006 608.936 L137.922 609.936 L139.328 611.434 L141.488 611.2 L143.932 610.089 L145.153 609.095 L145.845 607.669 L145.622 607.213 L143.858 605.971 L142.063 605.534 L141.403 605.668 L138.748 607.514 L138.161 609.317 L137.799 609.569 L138.166 609.871 L137.879 609.937 L138.533 609.919 L142.602 607.322 L144.542 605.495 L144.563 605.2 L143.952 605.084 L142.867 604.156 L142.981 603.815 L141.812 603.074 L141.935 602.765 L140.968 602.514 L139.133 603.17 L137.863 605.336 L136.195 607.158 L135.667 608.458 L135.954 609.016 L136.594 609.224 L136.419 609.33 L137.504 609.233 L139.303 608.424 L141.407 606.641 L142.155 605.345 L141.897 604.933 L140.806 604.041 L138.851 603.103 L137.862 603.362 L137.191 603.762 L135.966 605.577 L135.268 607.227 L135.096 608.891 L135.62 609.675 L136.066 609.776 L137.983 609.508 L140.67 607.814 L142.811 605.861 L142.872 605.243 L139.568 606.407 L137.575 607.576"/><text x="-242" y="620" textLength="316" lengthAdjust="spacingAndGlyphs">tap to play</text></svg>
+  <svg class="find-hint" viewBox="0 0 1442 264" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M46 114 45 112 45 110 45 109 43 107 39 105 34 103 31 104 28 106 26 107 25 108 24 112 23 116 22 120 22 123 23 124 23 128 24 151 23 153 24 158 24 161 25 168 25 174 24 181 25 182 24 188 24 195 24 196 23 199 22 201 21 201"/><path d="M6 175 6 174 7 174 10 174 13 173 16 171 22 169 28 168 39 163 41 163 44 164 46 163"/><path d="M67 157 68 158 68 159 68 162 69 173 69 179 69 181 69 185 69 188 69 190 69 192 69 193 69 194 70 193 70 191"/><path d="M69 137 68 136 65 137 64 138 62 140 62 141 63 143 64 144 65 145 66 145 68 144 70 143 71 141 72 141 73 140 74 137 75 136 74 135 71 134 70 134 69 134"/><path d="M92 160 93 162 93 164 94 173 94 175 94 178 94 179 95 181 95 182 95 186 93 193 93 196 93 197"/><path d="M94 174 93 173 94 172 94 171 94 170 95 170 97 166 99 164 104 161 106 160 108 160 109 161 111 163 110 163 112 165 113 168 115 174 114 177 115 181 117 189 118 189 117 190 118 191 118 192 118 194 119 195"/><path d="M165 110 163 110 163 112 164 115 164 134 164 139 164 141 165 158 165 162 166 164 166 166 166 169 165 178 166 184 166 186 166 187 166 186 166 185"/><path d="M161 173 160 170 160 169 160 168 158 167 156 166 153 166 151 166 147 169 142 175 141 175 141 176 140 178 139 181 138 183 138 187 138 188 139 189 139 192 140 193 140 194 141 195 142 196 145 198 149 198 152 198 159 196 165 195 166 194 167 193 168 192 170 190"/><path d="M309 181 309 180 307 180 307 179 306 178 301 175 301 174 298 173 298 172 292 167 287 164 281 158 278 155 278 154 277 153 276 152 275 150 274 149 272 147 269 141 266 139 265 137 266 137 264 135 264 134 263 133 261 130 257 123 255 120 254 118 253 116 252 115 251 113 251 112 250 108 248 104 247 102 246 99 246 98 245 93 245 92 245 91 246 85 248 79 248 78 248 77 249 76 251 74 251 72 256 68 262 63 266 62 274 62 277 62 282 65 287 69 288 69 288 70 289 72 290 74 290 76 291 82 291 83 290 86 290 88 289 88 289 91 287 95 285 97 282 101 279 105 278 106 278 107 277 108 276 108 274 110 270 115 268 116 268 117 266 118 265 119 263 121 262 122 261 123 260 124 257 127 253 130 252 131 250 132 249 133 248 134 248 135 244 138 244 139 242 140 238 144 235 149 236 149 234 150 233 153 233 154 231 157 230 162 227 172 227 176 229 184 230 185 234 187 237 189 240 190 245 190 258 188 264 186 266 185 273 182 277 179 279 178 283 175 284 174 292 166 292 165 295 162 295 161 298 158 303 152 304 150 305 149 305 148 306 147 308 143 309 141 310 140 311 139 312 138 313 137 315 136 318 134"/><path d="M400 92 399 91 399 89 400 84 401 84 400 84 401 84 400 85 400 86 400 95 400 115 400 117 400 121 400 123 400 130 401 147 401 155 402 157 401 158 402 158 401 159 401 160 401 159"/><path d="M397 148 397 144 396 144 396 143 395 143 394 141 390 140 386 141 385 142 384 142 383 143 382 144 376 148 372 153 371 155 370 160 369 161 370 162 370 163 371 168 372 170 376 172 377 174 378 174 378 175 383 176 389 177 392 177 394 177 399 175 400 174 401 174 402 172 403 172 402 171"/><path d="M437 149 435 148 433 146 432 146 430 146 429 147 427 149 425 152 425 153 424 155 424 156 423 156 423 158 422 161 422 165 424 170 426 172 428 173 432 172 434 172 437 170 440 167 441 164 441 160 440 156 439 153 439 151 437 149 436 148 434 148 433 148 432 148"/><path d="M452 145 452 146 453 146 452 146 453 146 452 147 453 151 454 155 455 157 456 158 457 163 458 165 458 167 458 168 459 169 459 170 460 172 459 172 460 173 461 175 460 175 461 175 461 176 462 176 461 175 461 176 462 175 461 175 461 174 462 173 461 173 462 172 462 171 463 170 465 165 466 159 466 157 466 156 466 155 467 154 466 154 468 154 467 153 468 153 468 152 468 151 469 149 469 150 469 152 470 153 470 154 471 156 471 157 473 160 475 166 476 169 476 171 477 173 477 174 480 177 480 178 481 178 481 177 482 176 482 175 482 173 483 172 483 170 483 168 484 167 483 166 484 165 484 164 485 162 486 159 486 158 486 157 486 156 486 155 486 154 487 153 487 152 488 153 487 153 487 152 486 152 487 151 487 150 487 149 488 149 487 148"/><path d="M499 150 498 150 499 151 500 154 499 156 500 162 500 166 500 167 500 169 500 173 499 175 499 177"/><path d="M500 160 499 158 499 157 500 156 502 154 503 153 504 152 504 151 506 150 511 146 515 146 519 147 520 149 520 150 521 151 521 152 522 153 523 157 523 159 524 160 523 161 524 162 523 164 524 165 524 168 524 171 526 172 528 172 528 173 528 174"/><path d="M556 82 555 83 556 83 555 83 555 86 555 88 554 89 554 91 554 98 553 104 552 106 552 111 551 113 551 114 551 126 551 136 551 137 552 142 552 157 552 159 552 160 552 163 552 165 552 166 552 169 554 176 553 177 554 179 553 179 554 180 553 180 555 181 554 181 555 182 554 182 555 182 554 182 555 182 554 182"/><path d="M588 159 587 156 587 155 586 154 584 153 582 153 581 154 580 154 580 155 578 156 577 158 574 162 573 165 573 166 571 170 571 172 570 173 571 174 571 175 572 176 572 177 574 179 576 180 580 180 583 180 586 180 588 179 588 178 589 178 590 177 591 176 592 175 593 170 593 167 593 163 592 160 591 160 589 156 588 156 588 155 587 155 585 154 584 154"/><path d="M623 162 623 160 624 158 622 155 620 155 618 155 610 159 610 160 611 160 610 160 611 160 610 160 610 161 610 162 609 162 608 164 608 165 607 167 607 172 608 173 609 175 610 176 615 178 618 180 620 179 623 178 625 176 626 175 626 174 627 173 629 169 629 168 629 167 628 169"/><path d="M625 160 624 159 624 160 624 161 624 163 626 166 628 168 630 171 631 172 636 176 638 177 638 178 643 179 646 178 646 177 647 177 646 176"/><path d="M700 77 698 78 698 79 698 91 697 93 697 98 696 100 696 102 696 110 696 112 696 118 696 120 696 125 696 127 696 131 696 138 697 149 698 150 698 153 698 154 698 155 698 158 699 163 698 164 699 166 698 167 699 173 700 173 699 173 700 173 699 173 698 174 698 173 697 173 696 173 697 173 696 173 697 172 695 171 695 168 694 167 694 166 690 163 689 162 687 161 683 161 679 160 675 161 673 161 668 164 666 165 666 167 665 168 665 169 665 170 664 171 665 172 664 173 665 174 664 175 665 175 666 176 667 178 671 181 675 182 676 182 681 182 684 182 686 182 689 181 693 178 695 177 696 177 697 175 699 174 700 174 699 174 700 174 699 174"/><path d="M770 141 771 142 771 143 771 144 771 146 771 147 771 148 772 154 772 156 772 162 771 173 771 175 772 176 771 177"/><path d="M770 160 769 160 768 160 768 159 771 156 773 152 774 151 774 150 776 150 777 149 780 146 782 145 784 144 786 144 788 145 789 146 792 149 793 152 794 153 796 164 797 169 797 170 798 171 797 171 799 174 800 177 799 177 798 176"/><path d="M810 163 810 162 811 163 814 163 817 161 820 158 820 156 821 154 821 151 820 149 819 148 819 147 818 146 816 146 814 147 812 148 808 152 808 154 807 155 807 156 807 158 807 159 806 161 806 166 806 168 808 172 810 174 815 177 820 179 824 179 827 178 829 177 830 176 830 175 831 172 832 170 831 169"/><path d="M843 146 842 145 842 146 843 147 844 152 845 155 844 156 846 159 845 160 847 163 850 174 852 176 854 177 854 176 856 171 858 163 858 155 859 153 858 152 859 151 859 150 860 149 860 148 860 147 860 146 861 147 862 151 863 152 863 154 865 159 866 164 869 171 871 176 873 179 874 180 874 181 876 182 877 179 879 172 880 169 880 168 880 167 880 165 881 164 881 162 882 161 883 154 886 145 886 144 885 144"/><path d="M885 142h0"/><path d="M933 142 933 141 933 142 933 143 934 148 934 151 934 152 934 154 934 155 935 160 935 168 935 173 934 173 935 174 934 174 935 173 935 171"/><path d="M938 159 939 159 938 158 938 157 939 156 940 153 948 145 949 144 950 144 952 143 954 144 957 144 962 146 964 147"/><path d="M981 148 980 147 981 147 981 148 981 149 981 158 982 159 981 161 982 162 981 164 982 164 982 166 982 168 982 166"/><path d="M983 124 982 124 980 126 977 131 976 135 976 137 977 138 978 140 980 141 982 141 985 140 989 137 991 134 991 132 990 130 988 128 986 127 982 127"/><path d="M1008 142 1008 141 1008 143 1009 147 1009 160 1010 164 1011 167 1011 168 1010 168 1010 166 1010 165 1009 165 1009 162 1009 159 1009 154 1009 153 1012 150 1018 143 1020 140 1026 142 1028 144 1031 145 1032 147 1033 151 1034 152 1033 153 1034 154 1035 158 1035 166 1035 167 1034 168 1035 169 1034 169 1035 170 1034 170 1034 169"/><path d="M1066 147 1066 142 1066 141 1066 140 1064 139 1063 138 1060 139 1059 140 1055 143 1054 144 1053 146 1051 149 1050 153 1050 158 1052 161 1054 163 1058 163 1062 162 1067 158 1070 155 1072 152 1072 145 1071 142 1070 141 1068 141 1068 140 1068 141 1068 140 1067 140 1066 140 1065 139 1066 139 1065 139 1066 139 1065 139 1066 140 1067 140 1068 142 1070 148 1070 150 1072 153 1072 155 1073 155 1074 158 1074 159 1074 160 1076 164 1078 183 1079 188 1078 197 1079 198 1079 199 1078 199 1078 202 1078 203 1078 204 1077 207 1076 214 1075 221 1073 226 1072 227 1071 228 1070 229 1070 230 1069 231 1067 232 1060 231 1056 229 1050 227 1050 226 1043 221 1042 220 1039 218 1036 216 1034 214 1034 213 1035 211 1036 209 1037 208 1040 206 1041 205"/><path d="M1103 92 1102 92 1103 92 1103 94 1104 98 1103 113 1102 119 1102 121 1102 127 1102 135 1102 144 1104 152 1104 156 1102 157"/><path d="M1086 139 1086 138 1087 137 1090 136 1094 136 1108 137 1110 137 1113 136 1120 133 1122 133 1124 132"/><path d="M1137 140 1138 138 1136 137 1135 137 1133 137 1131 139 1130 141 1127 145 1126 148 1126 152 1128 153 1129 154 1133 154 1136 154 1139 152 1142 151 1146 148 1147 146 1146 143 1146 140 1145 139 1142 137 1136 135"/><path d="M1164 131 1163 135 1164 139 1165 142 1165 146 1166 149 1165 154 1166 155 1165 154 1165 152 1166 146 1166 143 1168 138 1170 135 1172 133 1174 131 1177 130 1180 131 1181 132 1183 134 1184 137 1186 151 1186 152 1186 153 1185 154 1186 154 1185 155 1184 156 1184 155"/><path d="M1198 141 1197 140 1197 141 1198 143 1200 144 1201 144 1204 143 1210 137 1210 135 1212 133 1212 130 1211 126 1210 125 1209 125 1207 126 1205 127 1204 128 1201 132 1200 135 1200 139 1200 144 1200 146 1201 150 1202 150 1202 151 1206 153 1209 153 1212 153 1217 152 1225 147 1227 146 1228 144 1228 142"/><path d="M1255 117 1254 116 1253 115 1251 114 1249 115 1243 120 1241 123 1239 126 1239 127 1239 129 1240 130 1243 131 1259 133 1265 135 1267 137 1269 141 1269 143 1269 144 1270 145 1270 147 1269 147 1269 148 1269 149 1268 151 1265 153 1262 154 1260 154 1259 154 1254 152 1253 152 1250 151 1247 151 1243 153"/><path d="M1357 50 1357 49 1357 48 1356 49 1357 49 1357 56 1358 57 1359 67 1358 73 1359 89 1360 96 1360 97 1360 101 1360 105 1360 110 1360 112 1361 112 1360 113"/><path d="M1392 49 1393 49 1392 50 1393 51 1392 57 1392 66 1392 72 1392 82 1393 95 1393 96 1394 102 1394 104 1395 107 1394 114 1395 115 1394 115"/><path d="M1356 118 1356 117 1355 118 1342 120 1331 122 1329 123 1327 123 1324 124 1325 126 1326 128 1330 133 1333 137 1337 141 1340 145 1346 150 1348 152 1349 153 1350 155 1354 158 1361 165 1364 168 1366 172 1369 173 1370 175 1371 176 1371 177 1374 179 1375 181 1377 181 1380 178 1384 173 1387 171 1389 168 1396 160 1405 152 1408 148 1412 144 1415 141 1420 137 1424 133 1428 130 1436 123 1436 122 1428 122 1423 122 1416 123 1410 123 1404 124 1401 123 1397 122 1394 122 1393 122"/><path d="M1350 46 1347 46 1348 46 1350 46 1353 46 1358 46 1365 45 1373 44 1379 43 1388 41"/><path d="M1348 28 1349 28 1357 29 1361 28 1387 26"/><path d="M1353 7 1355 8 1361 8 1371 8 1387 6"/><path d="M255 144 256 144 257 144"/><path d="M259 106 258 105 259 106 258 106 259 106 259 105"/><path d="M1350 200 1351 202 1352 203 1357 207 1360 209 1365 212 1368 213 1374 218 1378 222 1380 223 1384 217 1386 215 1400 202 1406 193 1410 190"/><path d="M1340 229 1340 230 1340 231 1342 233 1349 239 1356 248 1358 250 1363 252 1366 255 1367 257 1368 258 1369 258 1370 258 1371 257 1372 254 1377 249 1378 249 1380 247 1387 239 1388 237 1391 234 1393 232"/><text x="6" y="174" textLength="1264" lengthAdjust="spacingAndGlyphs">find &amp; download new ringtones</text></svg>
   </div>
 </header>
 
@@ -628,23 +696,24 @@
     <div class="shot">
       <span role="img" aria-label="iTunes Store in the App Store"><i class="dither dither-store"></i></span>
       <img class="print-shot" src="images/print-store.png" width="375" height="812" alt="">
-      <p class="step"><span>Get the iTunes Store from the App Store</span></p>
+      <p class="step"><span>Open the iTunes Store</span></p>
     </div>
     <div class="shot">
       <span role="img" aria-label="iTunes Store search results for Heavy Mellow"><i class="dither dither-search"></i></span>
       <img class="print-shot" src="images/print-search.png" width="375" height="812" alt="">
       <img class="covers" src="images/dither-search-covers.png" width="375" height="812" alt="">
-      <p class="step"><span>Search Heavy Mellow<br>Download a ringtone</span></p>
+      <p class="step"><span>search<br>&ldquo;heavy mellow&rdquo;</span></p>
     </div>
     <div class="shot">
       <span role="img" aria-label="Ringtone settings with a Heavy Mellow tone selected"><i class="dither dither-ringtone"></i></span>
       <img class="print-shot" src="images/print-ringtone.png" width="375" height="812" alt="">
-      <p class="step"><span>Set it as your ringtone</span></p>
+      <p class="step"><span>pick your sounds.</span></p>
     </div>
     <div class="shot">
-      <span role="img" aria-label="Edit Alarm screen with a Heavy Mellow tone as the sound"><i class="dither dither-alarm"></i></span>
-      <img class="print-shot" src="images/print-alarm.png" width="375" height="812" alt="">
-      <p class="step"><span><span class="or">Or for an alarm: </span>Open Clock, edit your alarm, tap Sound and pick it</span></p>
+      <video class="clip" src="images/invisible.m4v" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <span role="img" class="clip-shot" aria-label="A looping clip of a busy sidewalk"><canvas width="375" height="812"></canvas></span>
+      <img class="print-shot" src="images/print-alarm.png?v=2" width="375" height="812" alt="">
+      <p class="step"><span>enjoy ;)</span></p>
     </div>
   </div>
   <button type="button" class="shots-next" aria-label="Next screenshot">
@@ -653,48 +722,65 @@
     </svg>
   </button>
   </div>
-  <h2 class="print-heading">FAQs</h2>
-  <section class="faqs" aria-label="FAQs">
-    <details>
-      <summary><span>How much is a ringtone?</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
-      <p>Each one is $1.29 in the iTunes Store.</p>
-    </details>
-    <details>
-      <summary><span>I can&rsquo;t find the iTunes Store on my phone</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
-      <p>It&rsquo;s a free app from Apple. If it isn&rsquo;t on your phone, <a href="https://apps.apple.com/us/app/itunes-store/id915061235" target="_blank" rel="noopener">download it from the App Store</a>, then search Heavy Mellow.</p>
-    </details>
-    <details>
-      <summary><span>Can I use one as my alarm?</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
-      <p>Yes. Open Clock, edit an alarm, tap Sound and choose it from the list.</p>
-    </details>
-    <details>
-      <summary><span>Can I give one person their own ringtone?</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
-      <p>Yes. Open their card in Contacts, tap Edit, then Ringtone.</p>
-    </details>
-    <details>
-      <summary><span>I got a new phone. Do I have to buy it again?</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
-      <p>No. Go to Settings, Sounds &amp; Haptics, Ringtone and tap Download All Purchased Tones.</p>
-    </details>
-  </section>
 </main>
 
 <section class="listen" aria-label="Listen">
+  <!-- the colour tiles, hidden for now
   <div class="colorways" id="colorways"></div>
-  <div class="player">
-    <button type="button" id="play" aria-pressed="false">Play</button>
-    <span aria-hidden="true">/</span>
-    <time id="time">00:26</time>
-  </div>
-  <!-- the timer takes its length from this file (about 26s) -->
-  <audio id="audio" src="audio/preview.mp3" preload="metadata"></audio>
+  -->
+  <audio id="audio" preload="none"></audio>
 </section>
 
+<div class="faqs-wrap">
+  <h2 class="print-heading">FAQs</h2>
+  <section class="faqs" aria-label="FAQs">
+    <details open>
+      <summary><span>How much is a ringtone?</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
+      <p>About $1*<br><small class="fine">*one dollar and twenty-nine cents, to be exact.</small></p>
+    </details>
+    <details open>
+      <summary><span>Can I give one person their own ringtone?</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
+      <p>Absolutely!<br><small class="fine">Open their contact, tap Edit, and choose a sound.</small></p>
+    </details>
+    <details open>
+      <summary><span>Can I use one as my alarm?</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
+      <p><small class="fine">Please do ;)</small></p>
+    </details>
+    <details open>
+      <summary><span>I got a new phone. Do I have to buy again?</span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></summary>
+      <p><small class="fine">Once they&rsquo;re yours, they&rsquo;re yours. Forever &hearts;</small></p>
+    </details>
+  </section>
+</div>
+
 <footer>
-  <div class="foot">
+  <div class="foot"><div class="ticker"><div class="ticker-set">
     <span class="print-note">This is a print version of https://heavymellow.org<span id="print-date"></span>.</span>
-    <span id="weather">It&rsquo;s currently afternoon</span>
-  </div>
+    <span class="blink"><span class="on">Ringtones are back</span><span aria-hidden="true">Your phone should feel like <i>you</i>.</span><span aria-hidden="true">Defaults feel like nothing.</span></span>
+    <span class="dot" aria-hidden="true">&bull;</span>
+    <span class="weather">It&rsquo;s currently afternoon</span>
+    <span class="dot" aria-hidden="true">&bull;</span>
+    <span class="foot-icons"><button type="button" class="print-btn"><span>Print this website</span> <svg class="hand" aria-hidden="true" viewBox="0 0 340 302" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 23 6 22 6 23 7 23 7 24 7 25 7 27 7 32 7 46 7 54 7 59 8 61 7 66 7 72 10 106 10 112 10 114 10 118 10 129 10 134 10 136 10 140 10 142 10 150 11 168 11 172 11 174 11 181 11 192 11 194 11 197 11 199 11 200 10 203 10 211 10 215 10 221 10 225 10 227 10 229 10 235 9 238 9 242 9 244 9 247 8 249 9 251 9 263 8 271 8 273 8 275 7 277 8 280 7 281 8 285 8 286 8 287 8 288 7 287"/><path d="M12 294 14 295 16 296 20 296 51 296 68 296 87 295 106 294 130 294 146 294 170 294 184 293 202 293 217 293 237 293 248 294 264 293 289 294 302 293 311 294 317 294 324 293 327 292 326 293"/><path d="M15 16 14 16 13 15 13 14 14 15 17 14 25 15 35 14 41 14 53 13 58 12 60 12 64 12 66 12 72 11 87 9 93 9 104 9 112 8 123 7 143 6 152 6 156 6 180 7 182 7 203 6 233 7 239 7 244 7 247 7 251 8 253 8 263 9 267 9 269 10 274 10 277 10 285 10 288 10 290 10 293 10 294 10 298 10 302 10 309 10 310 11 316 10 318 10 320 10 323 10 322 10 320 10 318 10"/><path d="M324 11 324 10 324 11 325 11 325 12 326 27 326 29 327 37 327 39 328 45 328 52 328 54 328 56 329 61 329 75 328 78 328 80 329 90 329 104 330 109 330 111 330 122 330 128 331 137 331 140 331 142 332 146 332 150 332 152 332 163 332 169 333 189 332 190 333 193 332 194 333 200 333 210 333 211 333 212 333 222 333 225 333 226 333 229 333 230 333 231 333 233 333 234 333 236 333 241 333 242 333 245 333 251 333 253 333 254 333 256 333 258 333 259 333 260 333 261 334 264 333 268 333 270 334 272 334 276 333 280 333 281 334 283 334 284 333 284 334 285 333 285 334 286 333 286 334 286 334 287 333 288 334 288 333 288 334 288 334 289 334 290 333 292 334 292 334 293 333 293 333 292 333 293"/><path d="M14 50 15 50 14 49 15 50 14 50 14 49 13 49 14 50 18 50 34 49 48 50 54 51 66 50 84 51 97 50 112 51 129 51 145 50 159 51 176 50 184 50 194 49 197 49 206 49 229 48 242 48 269 47 305 47 307 48 315 48 318 48 323 48 327 49 328 48 326 48"/><path d="M14 85 15 85 14 85 16 85 24 84 28 84 32 85 37 85 88 84 107 84 118 84 139 84 165 86 222 86 232 86 246 86 261 86 275 87 293 86 313 87 318 87 319 87 317 87"/><path d="M7 115 7 114 9 115 12 116 21 116 45 115 56 115 63 116 70 116 82 116 104 116 115 118 141 120 157 121 168 122 193 121 213 122 234 122 243 122 257 121 277 121 285 120 301 121 311 121 315 121 317 121 318 121 317 121"/><path d="M14 156 15 156 14 156 16 157 19 157 22 158 44 157 77 158 94 158 113 158 123 158 139 160 164 161 186 160 197 160 205 161 219 161 241 161 276 162 301 161 318 162 327 161 328 161 328 162"/><path d="M16 194 16 193 15 193 14 194 15 194 15 193 18 194 22 195 26 195 32 195 63 194 77 194 104 193 134 193 138 194 151 194 163 194 182 194 197 195 214 196 233 196 259 197 272 198 282 198 292 198 300 199 311 199 322 200 326 200 324 200"/><path d="M10 232 9 232 10 233 11 233 14 234 17 235 21 235 45 235 60 236 66 236 96 234 105 234 111 234 133 237 172 239 195 240 220 240 234 240 245 240 259 241 284 242 296 241 316 243 327 243 330 244 327 244"/><path d="M12 261 12 262 19 261 23 261 33 262 47 262 58 263 67 263 79 262 98 262 107 262 134 264 146 264 177 263 218 264 258 262 275 263 298 264 312 264 322 264 326 264"/></svg></button></span>
+    <span class="temp" hidden></span>
+    <!-- "… is viral", hidden for now
+    <span class="viral" hidden></span>
+    -->
+    <span class="foot-icons"><button type="button" class="a11y-btn" aria-label="Contrast" title="Contrast" aria-pressed="false"><svg class="hand" aria-hidden="true" viewBox="0 0 361 363" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M181 33 179 32 178 32 178 31 177 30 174 29 168 27 156 25 152 25 147 25 130 27 124 29 121 30 115 32 104 37 95 42 92 44 88 48 80 53 78 55 75 57 68 65 66 67 62 72 61 75 59 77 58 78 57 80 51 87 48 92 47 93 46 94 46 96 44 98 39 105 38 106 31 122 30 123 30 124 28 127 28 129 26 131 26 132 18 149 17 150 16 154 14 163 13 166 13 167 13 168 11 174 9 185 9 186 8 189 7 193 8 194 6 199 6 201 6 202 7 219 6 220 7 225 7 226 8 228 9 234 10 235 11 244 12 248 12 250 13 251 13 253 14 254 14 256 14 257 15 260 17 265 19 269 23 278 25 280 25 281 30 286 31 287 32 288 34 292 35 292 38 298 40 299 41 300 42 301 43 302 47 305 51 308 52 309 59 314 63 316 66 318 73 320 82 324 87 326 99 333 105 336 111 338 128 345 133 347 158 354 174 356 181 357 196 356 201 356 208 355 232 349 241 345 246 342 257 337 263 333 266 332 270 328 281 321 286 318 291 314 292 313 298 308 299 306 305 300 312 291 315 288 318 283 320 282 320 280 321 279 321 278 322 276 323 273 323 272 325 269 328 264 329 262 334 253 335 249 335 248 336 246 337 244 338 242 338 241 338 239 338 237 340 234 340 233 341 231 342 230 342 229 343 226 343 224 343 223 344 217 346 212 347 211 348 204 349 203 348 202 349 196 351 190 351 189 351 188 352 183 352 177 352 175 353 173 352 172 353 171 353 170 353 168 354 165 354 162 354 161 354 158 355 158 354 154 354 152 354 149 354 145 354 144 354 143 354 142 354 141 354 140 354 139 354 138 354 137 353 135 353 134 352 132 352 130 351 128 349 122 349 121 349 120 348 119 348 117 347 116 348 116 347 114 347 113 346 111 346 110 345 108 344 107 342 104 341 104 341 102 341 101 340 100 340 99 339 97 339 96 338 95 338 94 337 93 336 93 336 92 335 91 332 88 331 84 331 83 330 82 326 78 325 77 324 76 324 75 323 74 322 73 318 68 317 68 316 67 315 65 314 65 314 63 312 62 311 61 310 60 306 58 303 55 302 54 301 53 301 52 300 52 300 51 297 50 295 48 294 48 293 47 289 43 288 43 287 42 286 42 285 41 284 41 284 40 282 38 280 37 279 37 278 36 277 36 276 35 272 32 270 32 270 31 266 29 264 28 263 28 262 27 261 27 257 24 253 24 252 22 251 22 250 22 248 20 247 20 247 19 245 19 245 18 244 18 243 18 244 18 242 18 241 17 240 17 237 16 235 15 235 14 231 14 230 14 229 13 228 13 227 12 222 12 222 11 218 11 213 9 211 9 210 9 209 9 206 9 200 8 195 8 194 7 193 8 192 7 190 7 189 6 186 7 184 7 182 6 181 6 180 6 179 6 175 7 173 7 172 6 172 7 171 6 170 7 169 8 168 7 168 8 165 7 165 8 163 8 162 8 160 8 160 9 158 9 156 10 153 10 153 11 152 11 150 13 149 14 148 14 147 15 146 15 140 18 136 18 134 17 132 16"/><path d="M169 16 168 15 169 15 168 15 168 22 169 25 169 26 169 37 170 38 169 44 171 56 172 58 171 60 172 62 172 73 173 89 173 91 173 92 174 99 173 100 174 111 175 120 176 131 176 132 176 143 176 147 177 153 178 162 177 163 178 166 178 167 178 178 179 191 180 198 180 199 180 205 181 218 182 222 182 231 182 232 184 253 185 259 185 263 186 264 186 269 187 272 187 277 188 289 188 294 190 308 190 318 191 323 191 325 191 326 191 330 192 334 192 336 191 336 192 338 192 342 192 343 192 344 192 346 193 347 192 347 192 348 193 348 192 349 192 350 193 351 192 351 193 353 194 353 193 354 192 354 192 353 192 352 191 352 192 352"/><path d="M121 20 124 17 121 18 119 19 115 21 110 24 109 25 94 36 90 39 87 43 88 42 89 40 94 35 97 32 101 30 105 27 109 25 111 24 113 23 114 22 118 21 120 20 122 18 126 16 128 16 131 16 138 14 145 13 147 13 154 11 157 12 154 11 149 12 144 14 130 17 128 18 126 20 128 19 130 18 134 15 141 13 147 12 151 11 152 11 155 11 160 11 162 11 158 12 158 13 158 12 158 13 159 12 161 12 156 13 152 15 146 16 140 19"/><path d="M110 33 109 33 109 32 115 28 117 26 122 24 128 20 129 20 128 20 125 21 118 25 115 26 111 29 100 38 105 34 119 26 140 17 146 15 151 14 144 18 139 20 136 22 108 45 108 46 112 44 118 38 125 34 139 24 153 17 158 16 152 19 143 26 133 33 123 41 120 43 121 43 122 42 130 36 142 28 148 24 155 22 156 22 155 23 154 24 148 29 142 34 138 38 137 39 138 39 138 38 142 36 148 32 155 29 161 27 163 27 164 28 162 30 158 33 156 35 155 36 151 39 147 41 146 42 147 41 150 38 153 34 159 27 161 26 161 25 162 24 162 23 161 24 160 24 159 24 158 22 159 21 159 19 160 17 160 16 161 17 164 17 164 20 163 23 163 24 164 24"/><path d="M165 29 162 32 162 33 163 33 165 32 165 33 162 36 154 44 153 45 151 50 150 51"/><path d="M99 45 98 46 94 49 89 53 82 58 78 61 76 64 71 69 63 82 57 88 54 93 52 96 52 95 70 74"/><path d="M112 36 111 36 111 37 110 38 103 47 92 62 86 68 71 86 52 106 48 112 43 118 41 122 41 123 44 120 51 110 58 101 59 99 69 85 79 74 83 69 90 62 98 57 108 49 114 46 119 42 126 38 129 37 124 42 103 64 63 104 47 122 50 120 52 117 70 92 83 78 94 67 98 63 107 57 118 49 127 44 134 40 136 40 136 41 130 50 126 55 102 80 98 84 87 96 77 106 65 119 62 124 60 128 60 129 62 127 65 124 69 116 84 94 96 81 104 73 114 64 123 57 133 52 142 49 143 49 140 50 136 54 126 65 106 89 93 103 86 113 77 122 72 128 71 130 71 132 73 131 75 129 85 113 92 105 103 90 110 83 122 71 128 64 134 60 140 56 143 55 152 52"/><path d="M151 58 137 70 133 74 127 80 89 127 82 136 79 139 77 142 77 143 78 142 80 141 83 137 109 98 120 85 130 74 137 68 145 64 156 58 145 69 135 81 109 116 97 131 95 135 97 133 101 125 108 115 116 103 120 98 128 88 132 84 137 80 144 76 160 70 162 69 164 69 165 70 164 71 144 93 134 104 114 128 102 143 100 147 98 151 99 151 100 151 102 148 110 134 124 115 129 108 138 97 144 92 150 89 160 85 165 84 166 84 165 85 159 91 150 101 143 110 133 122 121 138 116 147 117 146 128 129 137 118 140 115 143 112 150 108 163 102 164 102 165 102 158 112 142 132 134 141 125 152 127 150 132 143 137 137 144 130 146 128 152 124 158 121 161 121 161 122 160 123 160 124 158 126 146 142 139 150 149 140 150 138 156 133 159 131 161 131 163 131 166 131 168 132 168 134 168 136 166 141 165 143 164 144 162 146 156 154 154 156"/><path d="M44 103 45 101 47 100 47 101 46 102 43 112 34 135 28 148 26 152 21 161 15 175 11 184 10 188 12 186 18 175 24 164 37 146 51 126 55 121 60 116 62 114 63 115 61 117 57 122 46 141 35 162 28 175 13 202 8 212 7 217 8 218 9 218 10 216 22 196 38 171 50 151 56 142 63 133 69 128 70 126 72 126 74 126 74 127 63 146 56 159 32 202 22 220 20 224 19 227 18 229 19 230 20 229 23 225 33 208 55 170 66 154 72 147 75 144 78 141 81 139 85 138 91 136 92 137 79 150 73 158 64 174 52 195 35 223 32 232 31 236 31 237 32 238 34 236 36 234 38 233 48 210 53 202 65 179 72 169 78 160 84 152 89 147 93 144 96 143 98 143 98 144 92 149 84 159 80 164 73 175 60 197 46 220 40 231 38 235 36 241 36 242 37 243 38 243 41 241 45 235 62 204 78 178 86 166 98 151 103 146 108 142 112 140 115 138 118 137 120 137 121 138 122 139 112 151 101 163 66 212 58 224 54 232 52 238 53 240 53 241 55 240 59 237 62 231 65 227 67 222 70 216 80 199 95 177 100 169 106 163 114 154 122 146 128 143 131 142 133 142 134 142 134 143 131 146 119 159 99 191 96 194 92 202 78 222 72 231 68 238 66 243 66 245 66 246 67 246 69 246 71 244 74 242 76 238 82 227 91 212 106 189 120 169 126 164 128 162 131 159 138 155 140 154 141 154 141 155 135 161 124 174 114 188 107 200 94 218 82 236 77 246 76 249 76 250 76 251 78 250 80 248 83 245 87 238 96 222 107 204 120 185 128 174 137 163 142 157 145 155 153 150 156 148 159 148 161 148 163 148 163 149 162 151 159 153 154 159 148 166 136 183 128 194 113 218 96 245 90 256 89 260 88 261 89 262 91 260 94 255 100 243 104 234 120 208 127 197 138 182 144 176 149 170 155 166 163 161 169 159 171 159 168 161 165 164 156 176 153 181 142 199 128 219 121 231 118 236 116 241 118 238 125 224 134 210 142 199 151 188 159 180 162 177 165 175 170 173 172 173 171 174 169 176 164 183 158 193 149 207 130 236 123 247 121 252 121 253 122 253 123 251 125 245 129 238 132 232 138 224 142 218 150 209 153 206 158 202 164 198 173 192 174 192 173 193 169 200 164 208 159 215 154 222 146 237 141 246 140 247 149 234 157 223 162 218 165 217 166 217 167 217 166 220 163 226 158 236 158 237 163 230 167 225 170 223 172 221 174 222 177 224 178 224 180 224 184 223 185 223 186 224 184 229 181 232"/><path d="M28 221 28 222 27 223 28 223 28 225 22 236 21 237 21 240 22 241 24 241 25 241 31 237 39 232 40 231 41 231 40 232 37 238 34 244 29 253 27 257 25 262 25 264 27 264 30 262 39 250 43 246 48 242 49 242 36 265 33 274 32 276 33 277 34 276 34 275 42 264 49 255 56 249 58 247 61 246 64 245 65 246 56 257 47 272 44 278 39 290 38 294 38 295 39 294 39 293 42 288 47 280 59 263 68 253 73 250 75 248 77 248 77 249 77 251 63 271 62 274 56 285 53 292 52 295 53 294 56 289 58 285 67 272 74 264 79 259 83 256 92 252 94 252 95 252 91 256 88 261 86 263 84 266 80 271 78 275 71 287 66 298 65 302 68 298 69 295 71 293 71 292 73 288 75 286 79 280 84 274 91 266 94 263 99 259 104 257 105 257 106 257 105 258 103 260 96 270 90 278 87 285 85 288 84 290 80 295 78 300 73 310 72 314 74 312 78 305 84 296 87 293 92 286 105 270 113 263 118 259 123 256 127 254 130 253 130 254 127 256 122 263 113 275 111 280 103 295 101 299 94 310 87 324 88 322 92 315 97 305 111 281 119 270 123 264 131 255 137 250 142 247 156 240 154 241 153 243 143 259 132 276 127 284 114 307 113 308 114 306 115 301 117 297 124 287 129 281"/><path d="M163 227 163 226 163 225 164 223 166 222 167 221 168 221 169 222 169 224 169 225 164 235 157 248 148 261 134 279 121 297 113 310 110 316 113 313 117 305 120 298 122 295 123 293 129 281 132 277 138 267 147 255 155 247 164 238 175 230 179 227 184 224 182 225 177 235 172 243 168 249 153 270 142 285 135 294 131 300 129 304 126 310 124 316 125 314 126 312 127 310 128 308 131 302 139 288 157 264 163 257 167 253 175 246 183 240 179 251 169 267 152 291 139 312 138 315 135 318 132 325 132 326 133 325 134 322 134 321 136 318 138 314 158 285 162 279 169 271 176 264 183 259 186 258 188 257 188 258 186 260 183 265 180 270 169 289 153 313 146 325 146 326 145 328 146 328 147 325 148 322 152 313 155 309 158 305 163 298 165 295 169 292 174 290 176 289 176 290 175 291 173 295 167 308 159 320 154 330 151 336 150 340 150 341 151 341 152 340 152 339 153 337 154 336 156 331 162 323 172 311 178 305 180 304 178 311 177 314 167 333 165 338 164 340 165 339 166 336 167 335 169 332 174 325 180 318 182 316 183 317 182 318 182 320 180 324 176 334 173 338 170 343 170 347 171 347 171 346 172 343 176 337 181 332 182 331 184 330 189 329 190 330 190 331 189 334 187 340 183 349 184 346 185 345 186 344 188 342 191 339"/><path d="M104 273 103 273 100 279 84 302 81 306 80 307 81 307 80 307 81 308 81 310 83 309 86 306 106 284 113 279 116 278 117 278 114 282 112 287 104 302 101 308 100 311 100 313 99 313 99 314 98 318 125 280 129 275 132 272 130 274 128 278 122 290 120 297 112 311 111 316 107 323 106 326 106 327 106 326 113 317 114 315 123 304 128 300 129 299 130 298 131 299 131 300 131 301 123 318 122 321 121 324 121 326 121 327 121 328 123 327 134 316 136 315 138 315 139 316 139 320 138 323 133 336 133 339 133 340 134 340 140 334 145 331 146 338 146 339 146 340 147 343 149 344 150 345 154 344 157 343 160 344 164 343 165 343 165 344 165 345 166 346 168 345 169 344 171 344 170 349 169 350 170 350 172 348 173 346 175 344 176 345 177 346 176 350 178 348 178 347 180 345 182 344 182 345 182 346 180 353"/><path d="M186 277 184 277 184 276 185 276 184 276 184 277 184 281 181 290 182 290 186 287 188 286 189 287 189 288 190 291 189 294 187 298 185 301 186 301 189 301 190 301 191 304 190 308 188 315 188 319"/><path d="M160 41 160 40 164 34 163 35 163 38 162 41 156 55 154 58 155 57 156 56 161 50 163 49 164 48 165 49 166 50 166 52 165 56 160 66 159 68 161 70 165 66 168 62 170 61 171 61 172 62 171 64 169 69 162 83 160 89 160 91 160 92 161 93 163 92 164 91 165 92 166 92 168 96 168 101 166 105 166 109 162 119 162 124 163 125 164 126 166 125 167 124 168 124 170 125 170 127 170 131 169 135 166 148 164 155 164 158 165 159 165 160 166 162 167 162 171 161 172 162 172 164 170 177 170 184 170 193 171 194 173 197 173 203 174 207 173 217 172 229 172 235 172 236 172 235 172 233"/><path d="M160 16 160 17 161 13 161 11 162 11 163 12 164 15 164 22 163 35 163 38 164 38 165 37 167 35"/><path d="M165 20 164 23 163 28 163 51 163 57"/><path d="M123 108 123 105 122 114 119 121 118 126 114 135 112 138 96 165 89 180 87 183 86 186 88 183 105 158 115 146 126 135 132 131 133 131 133 132 121 147 111 161 101 178 97 185 92 196 82 220 77 233 76 237 76 240 76 242 77 242 79 242 82 240 85 236 88 231 92 224 102 201 110 189 117 178 123 172 126 170 130 168 132 167 133 168 134 169 134 170 129 179 108 209 99 223 94 233 90 243 85 256 82 267 82 273 83 275 84 276 85 276 87 275 89 272 94 266 105 243 113 228 117 222 122 218 125 216 127 216 126 218 124 222 110 243 102 259 99 264 96 272 95 277 96 281 96 282 97 282 99 282 102 279 107 271 116 256 122 246 127 239 132 234 134 232 138 230 140 230 140 231 140 233 135 239 129 248 119 266 116 274 115 283 115 286 116 288 117 289 118 288 120 287 123 283 129 272 132 268 134 265 135 264 136 264 137 264 138 265 132 275 130 280 128 285 124 296 122 302 123 304 123 306 124 306 126 306 128 305 130 303 133 298 137 291 140 289 143 287 146 286 147 287 146 288 145 290 140 304 139 309 139 311 140 313 142 313 144 313 147 311 150 308 153 306 155 305 156 306 157 308 157 311 154 323 154 324 155 324"/><path d="M26 256 25 256 25 255 25 254 26 254 24 264 24 268 24 270 29 272 31 274 33 277 35 285 37 288 39 289 41 289 46 288 52 286 54 285 56 285 57 285 58 286 59 288 60 291 60 299 61 301 62 302 68 301 69 302 70 303 71 305 72 310 73 311 76 312 84 312 86 312 87 314 89 318 89 319 90 321 92 322 98 323 102 324 104 326 106 330 109 332 118 336 122 336 126 336"/><path d="M50 300 49 300 49 301 50 301 52 303 54 305 56 307 65 314 76 318 80 319 84 322 89 326 102 330 114 338 124 341 134 344 137 346 142 349 146 350 149 351 156 350 159 350 161 351 164 352 165 353 167 352 168 351"/><path d="M115 152 110 160 104 170 70 219 55 242 52 247 48 256 48 258 48 260 49 260 53 258 56 256 59 253 64 247 81 225 89 215 95 208 106 197 116 187 126 179 134 173 141 169"/><path d="M145 164 140 168 134 174 129 180 123 189 113 206 90 250 81 268 79 272 80 273 82 272 88 270 91 267 95 264 97 260 102 252 126 209 134 198 137 194 142 190 147 188 149 187 151 188 151 189 151 190 144 199 138 206 130 216 125 222 120 229 114 240 96 274 93 282 92 285 93 286 94 286 97 285 101 282 105 278 113 265 118 257 126 244 134 234 137 230 143 226 148 224 153 223 155 223 157 223 157 224 156 226 135 253 129 263 121 280 116 296 115 297 115 301 116 305 117 307 118 308 120 306 122 305 124 301 134 283 139 276 142 272 148 267 151 264 154 263 158 261 160 261 162 262 164 263 165 265 164 268 163 270 154 286 151 291 145 300 142 308 140 313 140 316 142 317 145 319 147 320 149 319 153 316 155 316 156 315"/><path d="M106 97 112 93 120 88 126 83 129 79 129 78 128 79 124 82 119 88 102 107 94 119 89 129 81 144 80 147 80 148 82 147 86 145 88 143 92 139 94 137 101 128 111 114 115 109 127 96 133 92 137 90 141 89 143 89 144 90 144 91 142 92 134 103 129 112 125 120 121 130 118 137 116 141 116 144 113 150 112 157 113 157 114 157 116 156 119 152 124 143 132 129 138 119 141 116 143 115 145 114 147 114 147 116 147 117 142 130 133 144 126 158 122 165 120 174 120 175 124 172 134 155 140 149 146 144 149 143 150 143 151 144 152 144 152 145 151 150 150 153 146 162 144 167 139 180 138 185 138 188 140 190 142 190 144 190 148 188 149 188 151 188 151 189"/><path d="M148 205 147 209 144 218 143 222 141 226 137 240 135 256 135 265 136 265 137 263 144 250 152 238 154 236 157 234 159 234 160 234 160 236 158 241 150 256 147 263 144 272 143 277 141 283 141 286 138 292 137 297 137 298 138 299 139 298 142 296 152 282 157 277 159 275 161 274 163 274 164 274 164 275 164 276 164 277 163 280 161 284 159 286 154 298 150 310 149 314 148 320 149 321 152 319 157 310 159 306 162 304 164 302 166 302 167 303 167 305 167 310 163 321 162 327 162 330 162 331 162 332 164 333 165 334"/><path d="M123 86 122 84 122 83 120 84 116 88 108 97 96 108 86 119 88 119 90 120 91 119"/><path d="M91 118 90 119 89 121 86 129 80 143 77 148 74 159 73 164 75 166 76 166 78 166 86 162 95 155 99 153 103 152 108 152 112 152 116 154 118 156 121 160 122 164 122 170 122 175 119 183 116 190 113 197 114 200 115 202 116 203 119 205"/></svg></button></span>
+    <span class="voicemails">You have 12 voicemails</span>
+    <span class="dot" aria-hidden="true">&bull;</span>
+    <span class="texts">You have 3 text messages</span>
+    <span class="foot-icons"><a class="tel-link" href="tel:+1-888-831-0011" aria-label="Hotline: 1-888-831-0011" title="Hotline"><svg class="hand" aria-hidden="true" viewBox="0 0 905 412" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 55 13 55 13 57 15 64 15 66 15 70 15 71 15 73 15 74 16 78 17 82 17 88 17 90 17 92 18 94 18 95 17 94"/><path d="M6 53 13 54 28 53 41 53 52 52 71 53 85 51 99 49 106 49 114 47"/><path d="M106 49 107 49 110 49 113 50 127 48 144 47 166 45 186 44 202 43 216 43 219 43 224 43 224 44 229 43 232 44 235 44 236 44 236 45 236 44 238 44 237 45 237 44 238 45 238 44 238 45 240 45 244 45 247 45 251 44"/><path d="M242 42 262 41 266 40 270 40 269 40 270 40 269 41 270 42 270 43 270 46 270 48 270 56 270 58 270 59 270 60 271 61 270 62 270 64 269 68 269 71 269 72 270 73 269 73 270 73 269 72 270 72 270 70"/><path d="M273 54 272 54 273 58 274 59 273 60 275 66 275 67 275 69 275 70 277 76 277 79 276 80"/><path d="M20 105 20 104 19 104 25 104 37 102 47 101 82 101 85 100 84 100 82 99 78 99 70 99 61 100 32 102 33 102 34 104 36 104 44 105 56 105 71 104"/><path d="M191 94 191 95 193 95 197 96 252 94 270 92 273 92 271 92 264 92 253 92 236 92 211 93 207 93 218 92 242 89 256 88 273 89 282 88 284 88 284 87 283 87"/><path d="M86 105 84 104 84 105 86 104 94 104 102 103 110 102 115 101"/><path d="M108 105 110 105 111 108 111 116 113 136 113 154 113 156 113 169 114 192 114 204 114 206 114 217 114 224 114 225 114 229 116 240 116 250 116 254 117 271 117 280 118 292 119 305 119 306 120 307 119 309 120 310 120 311 120 313 120 314 120 315 120 319 120 322 120 323 120 324 121 322 120 322 121 322 120 323 121 324 121 327 121 328 121 330 121 331 121 332 122 333 121 333 121 334 120 335 121 336 121 341 121 342"/><path d="M178 105 178 104 178 106 178 113 178 126 179 128 179 135 181 162 181 192 182 205 183 212 183 238 183 240 184 248 184 250 184 258 184 264 185 300 186 306 186 318 187 321 187 324 188 325 187 327 187 332 188 333 188 334 188 335 188 338 188 339 188 341 188 344 188 343 188 344 188 345 188 351 188 354 188 352 187 351 187 350"/><path d="M183 348 185 348 184 348 183 348"/><path d="M183 351 183 350 187 349 190 349"/><path d="M312 44 312 43 312 42 312 43 311 43 311 42 310 41 309 41 309 44 310 52 311 60 311 68 313 76 313 79 313 80 313 82 314 87 314 88 314 93 314 97 314 105 314 115 314 122 314 124 314 127 314 128 315 132 316 150 315 156 316 162 316 164 316 166 317 172 317 174 317 176 317 193 317 194 317 198 317 205 317 209 317 214 318 223 319 233 319 239 319 244 319 248 319 250 320 253 319 254 320 257 320 258 320 262 321 263 321 264 321 267 322 272 322 277 322 282 322 288 322 291 323 292 323 295 323 296 323 298 324 302 323 303 324 306 324 310 324 311 324 315 324 321 324 325 324 326 324 327 324 328 325 332 325 333 325 334 325 336 326 337 326 338 325 342 326 344 326 345 327 346 326 347 327 347 326 348 327 349 327 350 327 351 327 353 328 357 328 359 327 360 327 361 327 362 327 363 327 364"/><path d="M308 42 307 41 308 41 311 41 325 41 354 38 372 38 392 37 406 36 419 35 423 35 433 34 446 33 463 31 489 30 491 30 504 30 513 30 539 29 538 29 539 30"/><path d="M542 29 541 30 541 29 538 29"/><path d="M533 30 530 29 541 29 551 27 562 26 563 26 562 26 563 26 565 26 571 25 574 25 574 26 574 34 574 40 575 44 575 49 575 53 576 53 575 53 576 51 577 49 577 45 576 41 576 37 576 36 576 37 577 41 578 46 578 47 578 48 578 50 578 54 578 59 577 59 576 60"/><path d="M374 82 374 83 374 84 374 83 375 83 375 84 379 84 387 82 400 81 425 81 466 78 483 76 503 75 510 74 546 71 553 71 567 70 570 70 571 70 571 69 576 70 577 70"/><path d="M376 88 374 86 374 87 375 86 375 85 376 86 375 86 374 87 375 90 374 94 374 100 374 102 374 103 374 104 374 105 374 108 374 110 374 111 374 112 374 116 374 127 374 130 374 131 376 135 376 136 376 137 376 138 377 138 376 139 376 138 376 139 376 137 374 131 372 124 372 120 373 113 373 110 371 108 368 103 367 101 367 98 368 96 367 93 367 92 368 93 368 96 369 98 371 112 371 116 373 124 373 128 375 136 377 144 377 150 378 152 378 161 377 162 378 165 378 161 377 160 377 158 376 157 376 156 376 154 375 153 375 151 369 128 368 122 367 110 367 104 367 102 367 98 367 96 367 93 367 92 366 87 366 86 366 87 366 89 366 90 367 93 367 94 369 107 371 122 371 124 372 128 372 134 372 145 372 147 372 151 373 153 373 157 373 158 374 176 374 180 374 182 373 182 373 183 372 183 373 183 373 182 373 180"/><path d="M380 174 379 175 378 175 379 175 378 175 378 176 376 180 377 180 376 180 378 180 395 177 410 176 423 175 441 174 452 173 468 170 477 170 474 170 468 171"/><path d="M417 170 403 171 393 171 391 171 391 170 392 170 393 170 399 170 406 170 430 168 444 167 454 167 462 168 476 168"/><path d="M479 173 478 171 478 170 477 169 477 168 478 168 477 169 478 171 480 175 480 177 480 178 480 185 481 193 483 199 484 199 484 198 485 195 486 192 485 181 484 176 484 174 484 172 484 171 484 170 484 169 484 170 484 174 485 182 485 185 485 186 485 189 485 190 485 192 485 193 487 199 487 201 487 202"/><path d="M380 226 377 226 375 227 376 227 378 227 381 227 386 226 413 223 449 220 474 219 482 217 483 216 471 218 436 218 406 219 404 219 404 218 406 218 418 218 430 218 474 213 475 213 474 214"/><path d="M368 235 369 234 371 233 373 232 372 233 374 232 375 231 374 231 375 232 375 235 375 237 376 238 376 240 376 241 376 243 378 251 377 252 379 258 380 272 381 274 381 275 382 278 382 280 383 282 383 286 383 296 384 301 385 308 386 309 386 310 384 308 383 305 383 304 382 301 382 300 382 297 381 291"/><path d="M373 262 372 258 372 253 371 252 371 249 370 248 372 247 373 246 373 249 374 250 374 253 375 255 375 259 376 264 377 268 379 277 382 290 384 297 384 303 383 308 383 310 383 311 383 316 383 317 384 318 385 318 386 318"/><path d="M380 331 380 332 380 331 380 332 380 331 381 330 381 329 380 327 380 326 380 324 380 322 380 317 380 316 380 330 380 334 380 337 380 338 380 340 381 340 381 342 382 345 382 343 381 340 380 338 380 337 380 334 379 333 379 330 375 319 375 316 376 314 377 312 377 313 377 315 378 322 378 326 379 329 379 330 379 331 380 336 381 339 381 340 381 341 381 342 380 345 380 346 381 345 382 344 382 343 381 342 381 343 381 342 381 343 380 343 383 343 389 342 399 342 431 343 443 342 493 336 511 333 529 331 549 327 555 327 562 326 569 326 576 326 581 326 588 326 586 326 577 328 569 330"/><path d="M444 333 422 335 419 335 414 336 409 336 398 335 393 336 386 338 387 338 388 338 390 339 412 336 446 334 477 331 489 330 509 330 524 330 549 328 574 328 579 327 583 326 588 327 592 326 593 327 594 327 593 327 594 327 593 327 594 327 593 327 594 326 593 326 594 326 593 326 594 326 593 327 594 327 593 327 594 327 593 328 593 331 593 335 593 337 593 340 593 341 593 343 594 345 593 345 594 346 594 348 594 349 595 350 594 351 595 350 596 348 596 347 595 342 596 334 595 333 594 331 595 331 594 332 595 336 596 350 596 352 597 356 596 357 595 357"/><path d="M323 362 322 361 322 362 323 368 323 370 323 371 323 372 323 373 324 374 323 374 324 375 324 377 323 383 324 385 325 385 325 384 326 384 325 384 325 382"/><path d="M323 387 323 388 323 389 324 389 328 391 330 391 341 392 358 391 370 392 376 392 393 390 421 386 465 383 484 382 520 381 551 379 564 377 574 377 585 376 592 376 595 377 596 377 595 376 594 377 589 378 585 378 580 377 548 377 528 378 530 377 542 376 568 374 576 373 577 372 578 371 578 370 579 369 581 366 581 365"/><path d="M595 338 595 340 597 349 597 356 598 360 600 366 600 367 600 368 601 369 600 370 600 371 600 369 600 363 600 361 600 360 599 360 600 360 599 361 600 362 601 365 601 366 594 368 593 369 594 368"/><path d="M120 339 120 338 120 339 120 343"/><path d="M121 368 120 372 121 376 120 376 121 377 119 382 120 383"/><path d="M122 396 122 395 122 394 121 394 121 393 121 392 121 390 120 388 120 383"/><path d="M118 373 117 371 118 370 119 374 120 382 120 387 121 389 122 392 124 397 123 399 124 402 123 404 124 405 123 405 124 405 123 405 123 404 123 403 121 404 120 404 121 405 120 405 121 404 122 405 132 405 138 405 148 406 160 405 177 404 185 401"/><path d="M186 342 186 343 186 345 186 346 186 347 186 349 187 367 188 368 188 371 188 375 189 378 189 379 190 381 190 382 191 383 191 385 190 388 190 389 189 390 189 389 190 388 189 388 190 387 189 387 190 386 189 385"/><path d="M190 376 190 374 190 376 190 379 190 384 191 386 190 387 191 388 192 389 192 390 192 391 191 391"/><path d="M638 14 638 12 638 13 638 16 638 17 638 23 638 29 638 30 638 33 638 34 639 38 639 40 639 42 640 58 641 67 641 69 642 72 642 74 642 76 643 81 644 85 644 89 644 90 644 92 644 104 645 112 646 113 646 116 647 117 647 120 647 122 647 133 647 136 647 138 647 144 648 159 649 166 650 170 651 179 651 184 652 186 652 202 652 212 653 214 654 222 654 224 655 240 658 267 658 269 658 272 660 287 660 290 661 291 662 299 663 311 665 315 666 320 668 343 668 344 669 347 669 348 670 350 670 354 670 357 671 362 671 363 671 365 672 365 671 366 671 368 672 369 671 370 669 366"/><path d="M637 12 636 13 635 14 636 14 637 15 638 15 655 14 669 15 675 15 685 12 687 12 689 14 690 14 693 13 695 12 697 12 696 12 699 11"/><path d="M703 7 703 6 702 6 703 6 702 6 703 7 702 8 703 10 702 14 702 22 701 30 701 46 701 47 701 66 702 77 703 82 703 83 703 86 703 97 703 100 703 101 703 108 703 115 703 116 703 119 703 122 702 138 704 150 705 157 706 171 706 174 707 181 711 200 711 206 715 219 716 225 716 230 717 233 718 238 719 242 721 252 722 253 722 255 723 259 724 261 724 263 725 265 726 267 726 270 727 272 727 273 727 274 728 275 728 276 728 277 728 278 729 282 729 283 729 284 730 284 730 285 729 286 730 286 729 287 730 290 730 291 730 292 730 293 731 294 730 296 731 295 730 294 731 294 730 292 728 290 727 289"/><path d="M712 224 711 224 712 226 712 237 713 245 714 248 714 250 714 252 716 261 718 275 719 283 719 288 720 290 720 292 720 293 721 298 722 308 723 312 723 313 723 314 723 315 723 316 724 316 723 316 724 316 723 316 723 315 723 312 723 311 723 310 723 309 723 308 724 305 724 303 724 302 725 301 726 301 725 302 726 302 725 302 726 302 725 304 726 306 727 306 726 306 726 307 726 308 726 307 727 305 727 303 726 302 726 299 727 297 727 298 727 299 727 302 728 306 728 309 729 309 729 310 729 311 729 310 729 309"/><path d="M723 313 724 313 724 315 724 317 725 323 725 326 725 325 723 325 724 325 727 325 737 324 751 324 766 323 778 323 797 322 811 322 817 321 838 318 853 318 864 318 879 316 886 315 884 316 883 317"/><path d="M667 382 666 382 667 383 669 383 674 382 685 382 692 381 722 379 728 380 743 381 755 380 763 380 785 381 792 380 802 378 810 378 848 375 862 374 876 373 878 372 879 371"/><path d="M894 319 894 318 894 319 895 322 896 324 896 326 896 327 896 344 897 354 897 360 898 362 897 364 897 365 897 366 898 370 898 371 898 370 899 369 899 368 896 358 895 352 895 345 895 337 895 335 895 332 894 332 895 324 894 326 895 340 898 362 898 366 898 368 898 371 898 373 898 374 896 376 895 378"/><path d="M892 380 889 380 881 381 864 380 860 380 855 381 853 381 854 380 855 381 864 381 870 381 892 378 895 376 894 376 884 378 882 378 881 379 880 378"/></svg></a></span>
+    <a class="tel-number" href="tel:+1-888-831-0011">+1-888-831-0011</a>
+    <span class="foot-icons mail-icon"><a class="mail-link" href="mailto:hheeaavvyymmeellllooww@gmail.com" aria-label="Email: hheeaavvyymmeellllooww@gmail.com" title="Email"><svg class="hand" aria-hidden="true" viewBox="12 12 237 192" fill="none" stroke="currentColor"><path d="M41.0585 15.1294L15.0585 158.129L222.058 201.129L246.058 52.6294M41.0585 15.1294L132.058 91.6294L246.058 52.6294M41.0585 15.1294L246.058 52.6294"/></svg></a></span>
+    <a class="mail-address" href="mailto:hheeaavvyymmeellllooww@gmail.com">hheeaavvyymmeellllooww@gmail.com</a>
+    <span class="dot" aria-hidden="true">&bull;</span>
+    <a class="made-by" href="https://bellkiosk.website/" target="_blank" rel="noopener"><span>Web design &amp; HTML by <u>Bell Kiosk</u></span> <i class="bk" aria-hidden="true"></i></a>
+  </div></div></div>
 </footer>
+
+<!-- the big hand-drawn hotline, hidden for now
+<a class="tel-big" href="tel:+1-888-831-0011" aria-label="Call 1-888-831-0011"><svg viewBox="0 0 1807 764" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M1063 194 1063 193 1063 194 1062 194 1058 194 1057 195 1056 195 1056 196 1054 196 1052 196 1051 197 1049 197 1047 198 1045 198 1044 198 1043 198"/><path d="M1040 204 1041 203 1041 202 1041 203 1041 202 1040 203 1041 203 1040 202 1040 203 1040 204 1039 204 1039 208 1040 211 1040 213 1041 215 1041 217 1041 218 1041 221 1042 223 1042 224 1042 226 1042 227 1042 229 1043 229 1042 230 1043 232 1042 233 1043 234 1043 236 1043 237 1042 237 1041 237 1040 238 1037 237 1036 237 1034 237 1032 237 1031 236 1030 237 1029 236 1027 236 1021 236 1019 235 1018 235 1015 235 1013 235 1011 235 1010 235 1009 235 1006 236 1005 236 1003 236 1001 237 1000 238 998 238 996 238 997 238 996 238 996 239 996 240 995 242 996 243 996 248 997 248 997 250 997 251 996 252 997 253 997 254 997 255 998 256 999 258 1000 258 1001 259 1002 259 1004 260 1006 260 1013 259 1016 259 1017 260 1018 260 1022 260 1027 260 1031 260"/><path d="M1055 195 1056 196 1059 195 1068 192 1072 192 1077 192 1077 196 1078 198 1077 198 1078 203 1079 204 1078 210 1079 212 1078 213 1079 214 1079 215 1079 217 1079 218 1078 218 1078 219 1078 220 1077 222 1077 223 1077 224 1078 225 1077 225 1077 226 1080 226 1085 226 1088 226 1095 225 1098 225 1099 225 1100 226 1104 225 1106 225 1108 226 1109 226 1110 227 1110 228 1111 228 1111 229 1113 235 1112 236 1113 237 1113 239 1114 239 1114 244 1115 247 1117 250 1117 251 1117 252 1117 253 1118 254 1118 255 1117 255 1118 255 1117 255 1118 255 1117 255 1118 255 1118 254 1118 255 1117 254 1118 255 1118 254 1117 254 1118 255 1117 255 1116 255 1117 255 1117 254 1116 254 1117 254 1116 254 1116 253 1116 254 1116 253 1116 254 1116 253 1116 254 1116 253 1116 254 1116 253 1116 254 1116 253 1116 254 1116 253 1116 254 1116 253 1116 254 1116 253 1115 253 1114 252 1113 253 1113 252 1112 252 1111 253 1110 253 1109 253 1107 253 1104 254 1103 255 1099 255 1097 256 1092 255"/><path d="M1023 264 1024 263 1026 263 1027 262 1028 263 1028 262 1032 262 1038 264 1039 264 1040 264 1042 264 1042 265 1043 265 1042 265 1043 265 1042 265 1043 265 1042 265 1043 265 1042 265 1043 265 1042 265 1043 265 1042 265 1042 266 1042 267 1042 268 1041 270 1041 271 1041 272 1041 273 1041 277 1041 278 1041 280 1041 281 1040 286 1040 287 1040 290 1039 294 1040 295 1040 296 1040 297 1040 298 1040 299 1039 301 1039 304 1039 308 1039 309 1038 310 1039 311 1039 312 1039 315 1038 318 1039 320 1038 322 1039 324 1039 326 1039 327 1038 328 1039 329 1038 330 1038 331 1038 332 1038 340 1038 341 1038 342 1038 343 1037 347 1038 354 1037 355 1037 356 1037 357 1036 357 1037 358 1037 362 1037 363 1037 364 1037 365 1037 366 1036 367 1036 369 1036 370 1037 371 1036 372 1037 373 1036 374 1037 375 1036 376 1037 377 1036 380 1036 381 1036 382 1037 385 1036 388 1036 389 1037 390 1036 390 1037 391 1038 396 1039 397 1038 397 1041 400 1042 400 1043 400 1043 401 1046 403 1048 403 1050 405 1053 406 1062 408 1066 410 1073 411 1077 411 1098 410 1106 409 1108 409 1110 409 1122 407 1123 407 1125 407 1125 406 1126 406 1128 405 1129 405 1128 405 1129 403 1129 402 1128 400"/><path d="M1084 259 1084 258 1083 258 1084 258 1083 258 1082 258 1079 258 1078 258 1077 258 1074 260 1074 261 1073 261 1073 263 1072 263 1072 265 1072 266 1071 270 1071 273 1070 274 1071 274 1070 276 1071 276 1071 278 1070 284 1070 286 1070 287 1070 289 1070 295 1070 297 1070 299 1069 302 1069 311 1069 317 1069 323 1070 324 1069 325 1070 326 1069 333 1069 340 1069 344 1068 345 1069 348 1068 348 1069 349 1069 351 1069 353 1068 358 1068 362 1067 364 1068 364 1067 366 1068 368 1068 371 1069 373 1071 374 1073 374 1074 375 1077 376 1080 376 1085 377 1101 378 1108 377 1112 377 1116 377 1118 377 1121 377 1122 377 1123 378 1124 378 1125 379 1126 380 1126 381 1126 382 1127 384 1127 385 1127 387 1127 388 1127 389 1127 390 1127 391 1127 392 1127 393 1128 393 1127 393 1128 393 1127 394 1126 396 1127 396 1126 396 1127 397 1126 397 1126 398 1126 399 1126 400 1126 401 1127 402 1126 402 1123 401 1122 401 1122 400"/><path d="M1244 274 1244 273 1244 272 1243 268 1242 265 1242 264 1241 262 1237 259 1234 256 1233 255 1231 252 1227 250 1221 248 1220 247 1214 246 1209 244 1200 244 1193 244 1190 244 1187 244 1182 246 1176 250 1174 252 1172 255 1169 258 1166 262 1165 263 1164 264 1161 268 1158 275 1157 275 1157 276 1158 276 1157 276 1157 277 1157 278 1156 278 1156 282 1154 288 1154 289 1155 290 1155 291 1155 292 1154 293 1155 294 1154 294 1154 295 1154 296 1154 298 1154 297"/><path d="M1149 305 1150 305 1149 305 1150 305 1149 304 1150 305 1149 305 1148 308 1148 312 1148 313 1148 318 1148 320 1148 329 1148 332 1148 337 1149 342 1148 342 1150 345 1150 352 1151 357 1155 366 1156 368 1159 374 1162 378 1163 380 1164 380 1164 381 1167 387 1171 392 1172 392 1172 393 1174 393 1178 396 1181 398 1186 400 1190 402 1196 404 1199 404 1201 405 1214 407 1222 406 1227 405 1230 404 1233 404 1238 402 1242 400 1243 399 1244 399 1244 398 1246 398 1246 397 1252 394 1254 391 1255 390 1256 389 1256 388 1257 388 1257 387 1257 386"/><path d="M1241 277 1241 276 1242 277 1243 278 1244 293 1245 300 1245 302 1244 308 1245 308 1245 307 1245 308 1244 310"/><path d="M1188 317 1187 317 1188 317 1187 317 1188 317 1192 318 1196 318 1199 318 1208 317 1216 316 1233 317 1238 316 1237 317"/><path d="M1186 319 1185 320 1185 323 1184 330 1185 333 1184 336 1184 337 1184 339 1184 342 1186 349 1189 354 1190 356 1191 357 1194 362 1195 363 1199 366 1203 370 1209 373 1216 377 1220 378 1223 378 1227 379 1231 378 1236 378 1238 377 1244 373 1247 370 1249 369 1251 367 1252 366 1253 364 1254 364 1253 365 1254 366 1254 373 1255 376 1256 380 1256 381 1256 382 1256 383 1255 384 1254 383"/><path d="M1211 269 1210 269 1210 268 1208 267 1206 268 1203 267 1196 268 1194 269 1191 269 1192 270 1191 270 1189 271 1189 272 1188 272 1188 273 1186 274 1186 276 1184 282 1184 283 1183 284 1184 284 1183 286 1183 288 1182 290 1182 291 1182 292 1182 294 1183 294 1183 295 1184 296 1187 297 1190 298 1193 299 1199 299 1204 300 1209 299 1210 298 1214 298 1218 297 1220 297 1220 296 1220 297 1220 296 1221 296 1221 295 1222 293 1221 293 1223 287 1222 284 1223 283 1222 275 1222 273 1220 271 1220 268 1220 267 1219 265 1217 265 1215 265"/><path d="M1289 176 1291 176 1291 177 1294 180 1296 182 1299 186 1300 191 1300 195 1301 199 1300 201 1301 202 1301 210 1301 213 1300 214 1301 231 1302 237 1302 245 1301 248 1301 262 1301 263 1300 274 1300 279 1300 288 1300 289 1300 292 1300 294 1300 295 1300 297 1300 298 1301 301 1301 306 1301 316 1301 318 1302 319 1301 321 1302 322 1302 323 1302 324 1301 327 1302 329 1302 332 1302 336 1302 344 1302 345 1302 346 1302 348 1303 353 1302 360 1302 364 1303 365 1302 366 1302 368 1303 369 1303 370 1303 371 1303 372 1303 378 1302 380 1303 382 1302 383 1303 384 1302 384 1306 392 1307 393 1308 394 1308 395 1309 396 1310 397 1314 399 1316 400 1318 401 1327 401 1332 402 1338 402 1341 401 1343 401 1347 400 1350 400 1353 399 1353 398 1353 397 1352 397"/><path d="M1292 167 1293 164 1293 166 1294 165 1293 165 1294 165 1295 166 1296 166 1297 166 1298 165 1301 165 1306 164 1310 164 1313 165 1316 165 1320 164 1322 163 1323 163 1324 164 1325 164 1326 165"/><path d="M1330 167 1330 168 1331 169 1331 173 1332 177 1332 182 1332 183 1333 192 1333 197 1332 203 1332 208 1332 219 1333 232 1334 239 1334 252 1334 267 1333 275 1333 285 1333 286 1332 294 1333 298 1332 311 1332 321 1332 322 1332 324 1332 329 1332 336 1332 339 1332 347 1332 348 1333 354 1334 359 1334 363 1335 367 1335 371 1336 371 1337 374 1338 374 1342 376 1343 376 1344 377 1346 377 1352 377 1355 379 1356 380 1362 380 1363 380 1364 380 1363 380 1362 381"/><path d="M1357 384 1356 385 1357 385 1356 385 1357 386 1356 386 1357 387 1355 390 1356 392 1355 393 1355 394 1355 395 1355 397 1355 399 1354 400 1355 400 1355 401 1354 402 1353 403 1352 403 1342 405"/><path d="M1424 218 1424 219 1423 220 1423 218 1421 218 1417 218 1412 218 1409 218 1405 218 1405 219 1404 218 1403 220 1401 226 1401 231 1400 233 1400 238 1400 242 1399 248 1399 252 1400 252 1409 254 1420 254 1426 254 1432 254 1433 255 1436 254 1438 252 1437 251"/><path d="M1421 213 1421 214 1420 213 1421 214 1425 212 1426 212 1431 213 1437 212 1438 213 1439 213 1438 214 1440 215 1443 216 1444 217 1444 218 1445 219 1444 220 1444 222 1446 228 1445 231 1445 232 1445 233 1446 236 1445 237 1446 240 1446 246 1445 249 1445 252 1442 254 1441 255 1440 255"/><path d="M1437 333 1436 332 1433 332 1431 332 1427 331 1424 331 1417 332 1414 332 1408 334 1406 335 1406 339 1406 341 1405 351 1405 357 1405 358 1405 359 1404 366 1404 367 1405 373 1405 376 1405 377 1406 378 1407 378 1413 382 1416 382 1425 381 1430 382 1434 382 1440 380 1439 380 1440 380 1440 379 1441 378"/><path d="M1432 334 1434 333 1442 334 1449 334 1451 334 1452 337 1452 345 1452 346 1452 347 1452 349 1453 350 1453 354 1453 355 1454 356 1453 363 1455 369 1454 374 1454 375 1452 377 1448 380 1446 379 1442 379"/><path d="M787 158 786 158 786 160 785 160 784 162 783 163 779 169 774 179 769 186 767 188 760 201 756 206 753 210 752 214 750 216 750 217 749 218 746 224 746 226 746 227 746 228 746 230 745 230 746 231 746 233 748 235 751 237 754 238 765 240 769 241 780 242 792 242 794 242 798 243 798 244"/><path d="M792 152 792 153 793 153 796 154 799 154 802 154 803 154 804 154 806 154 818 154 823 154 830 155 831 155 832 155 840 154 842 155 844 155 847 155 847 154 848 155 850 155 856 154 858 155 857 155 858 155 859 156 860 157 861 158 862 159 862 161 861 162 861 165 860 169 860 170 857 174 854 182 851 188"/><path d="M757 252 757 251 759 250 759 249 760 249 760 248 759 248 760 248 759 248 756 253 752 264 745 278 740 289 738 294 737 296 736 297 735 300 734 303 733 304 731 307 731 308 730 309 730 310 729 311 726 317 724 320 724 322 722 325 721 326 720 328 720 329 719 329 719 330 718 331 717 332 716 333 716 334 715 335 714 335 714 337 713 337 714 338 713 338 712 339 712 338 713 339 712 339 711 340 707 341 703 342 698 343 693 346 692 346 689 348 688 348 688 349 686 349 684 350 680 353 679 354 678 354 676 355 664 359 661 359 660 359 659 359 659 360"/><path d="M655 362 654 362 653 362 650 364 649 364 646 367 641 368 640 370 639 370 638 371 636 372 636 374 634 376 634 379 634 380 635 382 636 384 637 384 638 386 639 387 647 392 648 392 651 394 656 397 661 400 667 402 669 402 673 403 681 407 686 408 690 409 693 410 697 411 701 412 702 412 703 412"/><path d="M702 416 702 415 703 416 705 414 711 412 722 408 728 404 734 402 739 399 741 398 745 395 755 390 760 386 765 383 767 382 768 382 768 381 768 382 768 381 768 380 769 379 768 379 769 379 770 378 769 378 770 378 771 377 771 376 772 376 771 376 772 375 771 375 772 375 771 374 772 374"/><path d="M827 258 826 257 826 258 822 268 822 269 821 271 819 277 812 295 810 299 806 305 806 306 802 313 801 318 800 320 797 325 792 334 790 336 788 340 787 345 786 346 783 353 783 354 782 355 782 356 780 359 779 362 779 361 780 360"/><path d="M866 143 866 142 868 138 869 137 871 134 872 130 872 129 876 120 878 115 880 111 881 109 883 105 884 102 886 100 888 95 890 93 890 91 890 90 890 91 890 89 891 88 891 87 893 83 892 82"/><path d="M891 78 892 79 891 78 890 77 891 77 890 76 890 72 890 70 890 68 891 68 892 66 894 65 895 64 896 62 896 61 897 61 897 60 898 60 900 60 901 60 902 60 902 59 902 60 901 60 900 62"/><path d="M899 62 900 62 901 62 901 61 902 62 903 62 903 63 904 64 904 67 903 67 902 68 901 70 900 73 899 74 899 75 899 76 899 78 899 79 898 81 897 82 897 84 897 86 897 87 897 88"/><path d="M881 54 881 53 882 54 882 53 885 51 890 48 892 48 896 48 899 48 902 48 907 50 910 50 912 52 915 53 914 54 914 56"/><path d="M916 61 915 61 916 62"/><path d="M916 65 915 67 914 67 914 66 915 66"/><path d="M866 44 868 43"/><path d="M879 36 878 35 880 35"/><path d="M891 30 891 31 893 30"/><path d="M904 31 905 32 906 32"/><path d="M915 33 916 35"/><path d="M922 37 922 38 924 40 924 42"/><path d="M928 43 927 44 927 45 928 46 929 48"/><path d="M931 58 930 58 931 59 931 60"/><path d="M932 65 933 66"/><path d="M856 32 858 30 860 29"/><path d="M875 20 874 18 875 19 877 17"/><path d="M891 8 892 7 894 6 895 6"/><path d="M912 7 913 8 915 8 916 8 918 8"/><path d="M928 15 930 18 931 18 932 21"/><path d="M941 23 941 26 940 26 944 28 945 28"/><path d="M953 36 952 36 953 36 954 38 955 39"/><path d="M962 48 961 48 960 49 961 51 962 52"/><path d="M961 69 961 70"/><path d="M777 257 778 257 778 256 774 257 770 257 768 257 765 258 764 258 763 258 762 259 763 260 762 261 762 262 760 265 760 266 759 267 757 269 758 270 760 271 763 272 767 272 770 272"/><path d="M778 260 777 261 776 266 774 269 773 269"/><path d="M788 261 788 260 788 261 784 262 783 262 782 263 782 264 779 269 783 271 784 271 787 271 787 270 788 270 789 269"/><path d="M793 261 792 261 792 262 790 264 787 269"/><path d="M805 264 805 265 806 264 805 263 802 262 801 262 800 263 799 264 798 269 797 270 794 274 795 273 800 275 801 275 803 274 805 273 806 272 806 269 805 269"/><path d="M762 280 761 279 760 278 758 277 755 277 749 280 747 282 746 283 746 286 746 287 746 288 746 290 746 292 746 293 748 293 750 292 755 291 756 291 756 292 757 292 758 291 758 290 758 289 760 287 761 285 761 284 761 283 761 282 760 282"/><path d="M773 286 774 286 773 285 774 284 774 283 774 282 771 282 768 282 767 283 763 290 764 291 763 291 764 291 764 292 764 294 765 295 766 296 771 297 774 296 776 292 776 291 775 288 776 287 775 286 776 285 775 285 775 284"/><path d="M792 288 793 287 792 288 792 287 791 286 790 286 788 286 787 286 785 296 785 298 786 299 787 300 789 301 792 302 794 301 797 299 799 298 800 296 798 294 795 290 793 290 792 290"/><path d="M746 306 744 306 740 306 738 306 735 308 734 310 733 312 732 315 732 316 732 317 733 319 737 320 743 320 744 319 745 318 745 317 745 316 745 310 745 309 745 308 744 308 744 309"/><path d="M765 310 765 309 764 309 765 309 763 308 760 308 760 309 759 309 759 310 758 310 756 314 755 315 755 316 755 317 755 318 754 319 755 320 756 321 760 321 762 321 763 319 765 315 765 314 764 312 764 311 763 310 763 309"/><path d="M786 316 786 315 786 316 786 315 786 314 783 315 782 315 781 315 777 318 777 322 777 325 776 326 777 328 779 328 783 328 785 326 786 325 785 318"/><path d="M797 179 797 178 797 179 796 179 797 179 799 179"/><path d="M818 180 816 179 815 179 816 180 818 180"/><path d="M829 182 830 182 829 181 830 182 830 181 829 182 830 183"/><path d="M790 195 789 194 788 194 789 195 790 194 792 194 793 194"/><path d="M814 194 813 193 813 194 813 195 814 195"/><path d="M822 198 821 198 823 199"/><path d="M780 210 779 209 779 210 782 211"/><path d="M802 213 802 212 806 214"/><path d="M819 214 818 214 819 215 819 214"/><path d="M677 373 676 372 677 373 677 374"/><path d="M696 382 697 383"/><path d="M704 387 704 388 706 388"/><path d="M695 364 694 364 696 366"/><path d="M710 374 709 374 710 374 713 375"/><path d="M724 374 722 376 724 377 725 377"/><path d="M715 360 713 360 712 360 713 361 714 361"/><path d="M726 365 725 366 728 367"/><path d="M631 385 632 384 631 385 632 386"/><path d="M633 389 634 390 633 390 634 390 634 392"/><path d="M634 397 635 397 635 398 636 398"/><path d="M638 401 640 403 642 404 644 406 648 410 652 412 657 416 659 417 662 418 666 421 672 422 674 424 678 425 683 427 686 428 690 429 692 431 695 432"/><path d="M703 434 703 433 704 433 705 432 707 431 708 431 712 430 716 428 719 426 721 425 727 422 735 419 737 417 741 415 744 414 750 412 751 411 754 409 758 406 761 406 762 405 762 404 763 403 765 401 770 399 771 398 772 397 771 397 772 397 772 396 773 396 773 395 774 395 780 390"/><path d="M874 161 872 162 873 162 873 164 874 164 873 168 874 173 874 175 874 177 875 180 876 188 877 190 878 191 877 192 878 192 878 193 880 194"/><path d="M875 197 875 196 875 197 875 196 874 198 873 198 874 201 873 202 873 204 871 208 871 209 870 210 868 217 868 218 866 222 864 224 864 226 863 226 862 228 859 236 853 248 852 250 846 262 846 263 844 265 843 268 841 271 838 276 835 284 833 287 832 289 832 290 831 294 830 295 827 300 825 306 824 310 820 324 818 327 818 328 817 329 817 330 815 335 813 339 813 340 812 343 812 344 810 346 808 352 806 356 806 358 805 359 804 359 804 362 802 364 802 366 800 368 799 370 799 371 798 371 798 373 797 373 798 373 797 374 793 376 793 375"/><path d="M39 587 39 585 40 585 40 593 40 595 40 596 40 600 40 601 40 607 41 608 40 609 41 610 41 613 41 612"/><path d="M36 618 35 618 36 618 34 618 25 618 13 620 12 621"/><path d="M6 627 6 631 8 643 8 644 9 645 8 646 9 647 10 650 10 655"/><path d="M8 657 8 658 10 658 12 658 25 656 31 657 36 656 37 657"/><path d="M36 582 35 581 36 581 45 579 54 579 62 576 67 575 69 575 70 576 71 576 71 578"/><path d="M73 577 72 578 73 578 73 579 74 582 74 584 73 585 74 587 74 593 73 600 74 602 74 603 74 604"/><path d="M74 612 74 611 75 612 78 611 84 611 91 610 95 609 97 609 100 610"/><path d="M79 652 80 652 82 652 88 653 92 652 100 651 102 651 104 652"/><path d="M37 663 38 663 37 663 37 664 39 668 40 674 39 679 40 685 39 688 38 691 38 692"/><path d="M38 694 38 693 38 692 49 692 60 690 62 690 68 690"/><path d="M74 660 74 661 76 664 76 665 76 666 76 668 76 669 76 673 76 680 76 681 76 684 77 686 78 687 78 686"/><path d="M104 613 104 611 104 612 105 613 105 614 105 617 105 619 106 622 106 630 105 630 106 635 105 635 106 637 106 638 106 640 106 642 106 643 106 645 106 647"/><path d="M163 554 163 553 163 554 162 556 160 560 142 583 140 588 138 590"/><path d="M162 558 163 558 175 557 183 555 190 554 198 553 204 552 207 553 207 552 208 552 208 553 208 552 206 553"/><path d="M132 602 131 601 132 602 133 601 133 600 138 601 146 600 148 600 150 600"/><path d="M156 603 156 602 156 604 157 606 157 609 157 610 158 611 157 624 157 626 157 631 157 632 156 634 157 634 158 633"/><path d="M205 556 204 556 205 557 205 566 203 585 203 591 204 593 203 596 204 598 203 602 204 604 204 619 204 624 204 628 205 629 204 630 205 631 205 633 204 633"/><path d="M157 639 157 641 158 645 158 646 158 652 158 654 158 659 158 660 158 661 158 664 158 667 158 668 159 668 158 668 158 667"/><path d="M157 668 157 667 156 667 156 668 156 667 157 667 151 669 144 669 139 670 137 670 135 670 134 670 135 670 134 670 135 670 135 672 135 673 135 674 135 676 136 677 136 679 138 686 139 690 138 691 139 692 138 692 139 694 138 696 137 696 138 696 137 696 138 696 137 696 146 696 155 696 180 694 192 694 195 694 201 691 204 690 204 691 204 692"/><path d="M204 634 204 638 205 640 204 641 206 644 206 646 206 647 206 655 207 659 207 661 205 664 206 664"/><path d="M204 664 204 666 204 665 205 666 212 666 219 665 225 666 228 665 227 665 228 665 227 669 228 674 229 680 229 683 229 684 229 686 229 687 229 688 228 689 226 690 219 691 209 694 208 694"/><path d="M136 556 140 553 142 551 148 548 152 546 159 545"/><path d="M126 550 125 550 126 548 131 542 132 541 136 539 155 532"/><path d="M114 539 114 537 115 537 120 531 128 524 135 520 144 517 150 515 155 515 162 515"/><path d="M234 721 232 720 232 721 232 722"/><path d="M204 728 202 727 201 727"/><path d="M195 719 194 719 193 718"/><path d="M174 712 172 712 171 712"/><path d="M157 726 156 726 155 727 155 728"/><path d="M147 742 146 743 144 743"/><path d="M291 592 291 591 291 592 288 592 282 592 269 592 263 593 261 593 254 594 252 593 251 594 252 594 251 595 251 598 252 604 252 606 253 611 253 612 253 613 253 614 254 616 254 618 254 619 253 622 253 621 254 622 255 623 256 623 256 624 255 624 253 625 254 625 253 625 254 625 253 625 259 627 262 628 275 627 283 626 289 627 294 627 300 627 301 627"/><path d="M288 591 286 591 287 591 290 591 296 591 302 591 307 591 312 590 316 590 317 590 318 590 318 591 319 592 320 596 321 598 321 602 322 603 321 604 322 606 322 608 323 614 321 616 318 618 313 621 311 622 309 622 306 623"/><path d="M303 737 304 739 305 742 308 746 318 753 325 757 329 758 334 758 341 758 351 757"/><path d="M258 694 258 695 256 695 256 696"/><path d="M242 709 240 709 240 710"/><path d="M403 538 403 537 402 536 398 534 395 534 392 533 389 533 386 533 379 534 376 536 373 536 367 540 363 544 362 545 361 546 358 550 355 555 353 558 351 561 351 562 350 563 350 564 350 565 350 566 349 566 349 569 349 570 348 576 348 579 348 580 348 581 348 582 348 585 349 588 350 590 350 591 350 592 352 595 355 597 355 598 356 599 355 599 355 600 356 600"/><path d="M398 537 399 537 407 538 417 540 419 542 421 543 422 544 423 546 427 551 429 553 431 557 430 557 431 559 432 562 433 563 433 564 433 566 434 567 434 568 434 573 434 574 435 575 434 576 434 580 434 583 434 584 432 588 431 589 430 590 431 590 429 593 428 594 428 595 424 598 423 599 420 600 419 601 418 602 417 602 417 603"/><path d="M350 606 351 607 356 613 361 616 362 617 362 618 363 618 365 619 365 618"/><path d="M364 626 363 626 364 626 363 625 364 626 364 627 364 628 363 629 364 629 363 629 364 629 363 628 364 629 363 629 362 630 361 632 358 634 356 638 354 642 354 643 352 645 351 648 350 650 350 652 349 653 349 654 349 655 349 656 348 656 349 657 348 664 349 666 350 667 349 668 350 668 350 669 351 672 353 675 354 677 354 678 355 679 356 680 357 681 358 682 359 684 362 685 363 687 364 687 364 688 366 689 370 690 372 691 373 692 380 692 380 693"/><path d="M365 693 366 693 365 693 366 693 371 696 375 696 379 697 384 697 392 697 402 696 406 695 412 692 418 691 427 687 434 682 436 679 437 678 438 677 438 676 439 674 440 672 441 668 442 667 442 666 442 664 443 664 442 664 442 663 442 661 442 660 442 658 442 657 442 656 442 655 441 652 440 650 440 649 440 648 440 647 440 646 439 646 439 645 437 644 436 640 434 638 434 637 433 637 433 636 432 636 433 635 432 634 432 633 431 633 430 632 430 631 429 630 428 629 429 629 428 628 426 626 424 624 422 623 421 622 420 622 419 621 420 620 417 620 417 619 418 619 417 619 416 619 414 618 413 616 414 615"/><path d="M394 558 394 560 395 560 394 559 395 559 394 559 390 558 388 558 385 559 383 560 378 564 375 567 374 568 374 569 374 570 371 574 371 575 370 577 370 580 370 582 371 586 374 589 376 591 378 592 385 594 387 595 390 595 394 594 398 593 402 591 404 589 406 587 407 585 407 584 407 583 408 582 409 580 410 578 410 576 409 575 409 573 408 570 408 569 408 568 407 567 407 566 404 563 402 561 400 560 399 560 394 562"/><path d="M403 641 403 640 404 640 403 640 404 640 402 638 398 636 394 636 390 637 389 637 389 638 388 638 382 641 376 648 374 651 373 654 373 657 373 660 373 661 373 662 374 663 373 664 374 665 375 667 376 669 381 672 384 673 391 674 394 674 401 672 405 670 408 669 408 668 412 664 412 663 413 662 412 662 413 661 414 658 414 657 414 655 413 652 414 652 413 651 413 650 413 649 412 648 410 645 409 643 408 643 408 642 407 642 407 641 406 640 403 639 397 639 393 638"/><path d="M344 706 342 706 343 706 345 711 349 714 352 716 355 716 357 717 361 717 362 718"/><path d="M320 719 320 720 320 722 322 724 326 727 327 728 330 730 340 736 343 737 346 737 351 737 358 737"/><path d="M516 532 516 531 516 530 510 528 509 528 498 528 493 529 487 531 486 532 485 532 483 533 480 535 478 536 476 538 475 539 474 540 474 541 470 543 469 545 469 546 467 548 466 550 465 550 465 551 465 552 464 552 463 556 462 557 462 558 460 561 459 565 460 565 459 566 459 567 458 570 458 571 457 572 457 577 456 580 456 581 457 584 457 585 457 586 457 587 457 591 459 596 462 600 464 603 472 606 479 609 485 610 486 609 486 608"/><path d="M519 526 519 527 520 528 522 529 527 532 533 536 540 549 542 552 542 555 545 560 546 561 546 562 546 564 546 566 546 568 548 573 548 576 548 578 548 579 548 580 548 581 548 583 546 587 542 594 540 595 540 596 539 597 538 598 535 600"/><path d="M480 613 478 615 476 617 473 621 469 629 469 630 468 631 468 632 466 634 466 637 465 638 465 639 465 642 464 648 464 650 464 651 465 661 466 666 467 668 469 672 471 674 471 675 475 679 478 682 480 684 483 686 484 686 489 687 493 687 496 688 500 690 502 690 505 690 510 689 516 688 523 686 528 683 529 683 531 682 533 681 539 677 540 675 542 674 542 673 543 673 543 672 544 672 544 671 544 670 546 669 547 667 549 664 549 663 549 662 549 661 549 660 549 659 549 658 548 657"/><path d="M508 631 509 629 508 629 507 627 506 627 504 626 500 627 496 628 495 629 493 631 490 634 489 635 488 636 488 637 487 638 487 640 485 645 484 647 484 648 484 649 484 653 485 654 484 654 484 655 485 656 484 658 485 659 484 660 484 662 485 665 487 667 488 668 488 670 490 671 490 672 492 673 500 676 501 676 504 676 511 676 513 676 515 675 520 672 523 671 528 668 531 665 532 663 532 662 532 661 532 659 533 659 533 658 533 657 534 654 533 653 534 652 532 649 531 643 530 641 530 640 529 640 528 638 526 636 526 635 525 634 524 633 523 632 522 632 521 630 518 628 515 628 510 629 509 628"/><path d="M504 558 503 557 503 556 503 555 504 554 504 553 504 551 501 550 500 549 497 549 494 550 492 551 488 553 486 555 483 558 483 559 482 560 482 561 481 563 482 563 480 566 480 567 480 568 480 569 479 572 480 575 480 576 480 577 481 578 481 579 482 581 482 582 482 583 483 584 490 590 492 591 494 592 498 592 503 591 508 590 514 587 520 583 520 582 521 581 521 580 523 577 523 576 524 574 525 572 525 569 524 568 525 565 524 561 524 560 522 557 522 556 519 553 517 552 514 549 512 548 508 546 506 546 497 547 495 547"/><path d="M538 608 537 608 538 609 543 614 543 615 544 616 544 617 545 618 546 620 549 624 551 630 554 639 554 640 554 641 555 642 555 646 554 654 553 657 552 657 552 658 551 660 549 664 546 667 546 668 546 669 543 672 541 673 538 675 537 675"/><path d="M631 527 632 527 632 526 631 525 629 524 626 523 618 523 612 524 609 526 605 528 601 530 600 530 598 532 592 537 588 542 586 546 586 547 585 549 584 551 584 552 583 553 581 556 580 562 580 566 579 567 579 568 579 570 578 571 578 572 578 582 579 583 579 585 579 586 580 588 580 589 580 590 580 592 581 594 581 596 583 598 585 601 587 603 586 603 587 604 588 604 587 602"/><path d="M616 521 615 520 616 520 618 520 625 522 626 523 630 525 639 528 644 531 647 535 648 537 648 538 650 540 651 541 654 545 656 553 658 560 658 562 659 562 659 563 659 566 658 567 659 570 658 572 658 575 656 579 656 581 655 582 655 583 650 586 647 588"/><path d="M587 606 584 607 585 608 586 610 588 612 590 613 593 613 594 613"/><path d="M655 592 656 591 655 590 655 591 655 592 652 596 651 598 649 599 648 600"/><path d="M596 620 596 619 596 620 595 620 592 622 590 624 589 627 586 632 584 636 584 637 583 638 583 640 582 642 582 643 581 644 579 648 578 657 578 658 579 667 580 669 580 670 580 676 584 682 585 683 585 684 586 686 590 688 598 692 600 694 607 696 613 698 626 698 630 698 636 697 642 696 655 691 657 689 658 688 661 684 662 682 662 677"/><path d="M645 609 643 608 644 610 651 615 656 620 657 620 661 623 664 626 668 630 670 634 671 638 672 642 674 649 675 650 675 652 676 655 676 656 675 662 675 664 671 672 670 674 666 679 661 684 656 687 654 688 653 688 649 689 647 689 645 688"/><path d="M636 642 630 639 630 638 629 636 624 635 621 635 615 636 610 637 607 640 602 646 601 648 601 649 599 651 599 652 598 653 598 658 597 662 598 663 597 667 598 668 597 668 598 670 598 672 600 674 601 676 604 678 607 679 610 680 616 680 623 680 628 679 634 677 640 674 643 672 646 669 647 667 648 664 648 662 648 656 648 655 647 653 647 650 647 648 646 646 646 645 642 642 636 639 634 636 633 632 634 631 634 628 635 626 635 623"/><path d="M625 548 624 548 623 547 620 546 619 546 619 547 617 546 614 547 612 548 608 552 605 554 605 555 604 556 604 557 601 561 600 563 599 566 599 570 599 573 600 580 602 582 609 588 612 590 616 590 619 590 622 589 626 588 629 585 630 585 633 582 636 579 638 575 639 574 640 573 640 572 641 570 640 570 641 567 641 562 640 560 638 555 637 552 636 551 636 550 635 549 634 548 634 547 632 546 628 544 619 544"/><path d="M644 513 643 512 644 514 647 515 653 519 654 520 657 522 658 525 659 529"/><path d="M648 500 647 500 648 500 650 501 652 502 661 505 667 507 670 509 673 513 675 518 676 520 675 521 675 523"/><path d="M551 529 549 528 549 527"/><path d="M550 512 548 510"/><path d="M559 510 559 509 560 510"/><path d="M566 524 566 525 566 524 566 525 566 526"/><path d="M571 537 571 538 572 535 576 532"/><path d="M585 516 584 515 583 514 582 513"/><path d="M577 502 573 502"/><path d="M574 494 573 494 573 493 572 493 573 492"/><path d="M739 576 742 575 742 576 741 576 742 576 739 576 724 577 714 577 708 578 701 581 698 581 696 581 695 581 694 581 694 582 692 583 691 585 691 586 690 587 690 588 690 590 691 591 690 593 691 596 690 603 689 607 689 608 690 609 690 610 689 611 689 613 691 614 695 615 699 616 708 615 713 616 717 615 726 616 731 615 737 613"/><path d="M729 576 730 576 734 576 742 575 745 576 748 577 755 578 758 578 762 577 762 578 763 578 764 579 764 580 764 581 764 582 764 585 763 588 764 593 765 598 766 601 766 602 767 602 766 605 763 607 760 608 758 608 752 609 742 612 739 612"/><path d="M660 489 661 489 661 490 662 490 663 491 673 496 680 500 685 504 687 505 690 508 690 509 693 513 694 515 696 520 696 524"/><path d="M689 668 689 666 689 667 690 667 692 666"/><path d="M704 667 705 668 706 669"/><path d="M719 676 721 676 725 676"/><path d="M846 518 846 517 845 516 844 515 840 513 832 512 826 513 825 514 824 513 820 514 813 517 810 518 807 520 803 522 802 524 799 526 796 531 790 541 788 544 788 547 786 552 786 556 786 560 786 561 786 564 787 570 787 576 788 578 788 579 790 581 789 581"/><path d="M839 514 839 516 840 516 849 518 852 519 856 522 862 528 864 531 865 533 867 538 867 539 870 546 871 549 871 555 870 556 871 557 870 559 869 560 870 561 868 565 865 568 864 570"/><path d="M788 580 788 582 789 583 794 589 799 593 802 596 804 596 808 597 809 598"/><path d="M808 608 808 607 809 607 808 607 809 606 808 606 807 607 804 610 801 612 801 614 798 616 795 620 792 623 793 624 790 628 788 631 787 635 785 641 785 645 787 655 789 661 792 664 796 670 796 671 801 675 809 681 818 684 822 686 826 687 835 687 839 687 840 686 842 686 848 686 853 683 861 681 866 678 870 676 874 674 876 674 876 673 880 670 885 666 885 665 886 664 886 663 887 663 887 662 888 661 888 660 889 658 890 656 890 653 891 652 891 651 891 650 892 647 892 646 893 646 892 645 892 644 892 640 893 640 892 639 893 639 892 635 891 632 890 630 890 629 889 628 889 627 889 626 888 624 888 623 885 620 884 618 884 617 883 616 882 615 880 612 879 612 878 609 875 608 874 607 873 607 873 606 872 606 872 604 871 604 871 602 870 601 867 599 863 598 862 597 862 595 863 593 864 592"/><path d="M863 572 862 573 859 578 858 580 858 582 858 583 858 584 857 586 857 589 858 591 859 592 859 594"/><path d="M848 619 847 618 846 618 845 617 843 616 842 616 840 616 836 617 830 620 828 621 827 623 823 628 821 630 820 633 816 644 816 646 817 646 816 647 816 650 816 651 816 654 817 656 818 658 818 659 820 661 825 664 829 666 834 667 841 668 845 667 848 666 857 661 860 659 863 655 865 652 865 651 865 650 866 647 866 638 865 636 864 633 861 627 859 625 860 625 854 621 850 620 844 619 843 618 842 617"/><path d="M836 539 834 538 831 537 827 537 824 537 819 539 819 540 817 541 815 542 808 549 806 552 805 552 805 553 804 553 802 562 802 563 803 566 803 567 805 571 807 574 814 578 816 579 823 580 826 579 830 578 836 574 843 569 845 566 845 564 847 563 846 562 848 562 848 561 849 559 850 556 850 549 850 548 850 547 850 546 850 545 849 544 848 541 846 540 846 539 843 536 840 535 837 534 832 534 829 534"/><path d="M1642 526h0"/><path d="M891 712 890 711 889 711"/><path d="M884 696 884 695 885 695"/><path d="M867 705 865 706 865 708"/><path d="M858 722 857 722 858 722"/><path d="M915 535 915 534 915 533 915 532 919 528 921 526 923 526 926 524 927 523 936 519 939 518 944 517 949 516 960 516 966 516 968 517 976 520 980 522 982 524 986 526 990 528 992 531 993 532 994 533 995 534 996 534 1000 540 1002 543 1003 545 1005 550 1006 555 1006 559 1005 563 1005 564 1004 565 1004 567 1003 567 1001 571 999 575 998 576 998 577 997 577 995 581 991 584 990 585 989 586 988 587 987 587 981 590 975 593 974 594 971 595 970 595 969 596 965 597 964 597 963 597 963 595 964 595 967 595"/><path d="M955 602 957 602 962 601 971 601 982 602 987 603 995 606 999 607 1007 611 1010 615 1017 620 1017 622 1020 625 1022 629 1022 630 1022 632 1022 633 1022 635 1023 638 1022 641 1022 642 1022 643 1021 644 1021 647 1019 650 1018 652 1017 653 1014 656 1014 657 1013 658 1009 662 1008 663 1006 666 1003 669 1002 669 1002 670 1001 670 999 673 998 673 997 674 997 675 990 680 988 681 987 682 985 683 983 684 980 685 975 687 969 689 966 689 963 690 956 690 949 689 947 689 944 688 941 688 935 686 932 686 931 686 929 685 927 684"/><path d="M910 543 908 542 909 541 911 549 911 552 912 555 912 557 912 558 913 559"/><path d="M913 562 914 561 914 560 916 560 917 558 918 558 922 556 923 555 932 554 933 554 935 554 938 554 942 555 944 556 948 558 950 560 951 562 951 563 951 565 951 566 950 568 949 569 948 571 940 577 938 578 936 579 930 581 927 583 924 583 916 586 911 586 909 587"/><path d="M908 590 909 591 909 592 910 594 910 595 911 598 910 599 911 600 911 607 912 608 911 610 910 611 910 612 911 612"/><path d="M909 618 910 618 910 619 910 618 910 619 912 618 917 620 923 620 936 622 941 623 946 625 954 627 963 632 964 632 971 638 974 642 976 643 977 646 978 650 978 651 978 653 976 657 976 658 976 659 973 661 972 662 963 667 948 670 945 670 941 670 935 670 932 670 928 669 923 666 919 665 916 662 913 660 912 659 910 657 910 656 909 656 910 656 909 656 910 657 909 658 910 659 909 659 909 660 908 661 908 662 908 670 907 670 908 672 908 673 908 674 908 676 908 680 909 680 908 681 909 681 908 681 908 682 910 683 920 684 924 686 930 686 930 687 927 687 927 686"/><path d="M906 708 904 708 905 708"/><path d="M918 705 920 705 920 704"/><path d="M1084 513 1084 512 1084 514 1082 518 1078 526 1070 534 1068 536 1062 546 1056 552 1055 555 1053 558 1051 559 1052 558 1053 556"/><path d="M1042 572 1041 572 1041 573 1042 574 1045 576 1047 576 1054 575 1066 574 1072 575 1078 575 1083 576 1086 575 1086 574 1085 574"/><path d="M1087 516 1085 515 1085 514 1086 514 1088 514 1091 514 1100 513 1106 512 1109 513 1112 513 1117 512 1121 512 1129 512 1134 511 1135 511 1136 515 1136 518 1136 519 1135 522 1134 532 1132 540 1131 544 1130 564 1130 572 1130 578 1129 590 1130 591 1129 598 1128 606 1127 610 1126 611 1126 610"/><path d="M1087 579 1086 578 1087 580 1087 582 1087 585 1086 599 1086 601 1086 605 1086 606 1085 616 1085 637 1085 641 1085 642 1085 644 1084 645 1085 649 1084 651 1085 651 1084 652 1076 652 1066 653 1058 652 1049 652 1048 652 1047 652 1045 653 1044 654 1045 654 1044 655 1046 664 1047 673 1047 674 1047 677 1046 681 1046 682 1046 685 1045 685 1046 685 1045 685 1046 685 1047 685 1048 686 1059 687 1072 685 1080 686 1086 686 1097 684 1100 684 1109 685 1113 685 1122 683 1132 683 1139 682 1141 682 1142 681 1142 680 1142 677 1142 676 1143 675 1143 673"/><path d="M1051 562 1048 566 1046 569 1044 571 1043 571 1043 572 1043 571 1042 574 1041 573"/><path d="M1087 499 1086 498 1088 498 1082 498 1076 500 1072 503 1066 508 1062 513"/><path d="M1075 485 1075 484 1074 484 1069 485 1066 487 1063 490 1058 493 1053 496 1047 502 1044 507 1040 514 1038 517"/><path d="M1069 469 1068 469 1067 469 1064 470 1058 474 1051 480 1047 486 1041 494 1034 507 1033 510"/><path d="M1127 618 1126 619 1126 620 1127 626 1127 627 1127 628 1127 632 1126 636 1126 637 1126 638 1125 641 1125 645 1126 646 1126 647 1129 650 1134 652 1141 653 1146 653 1151 653 1156 652 1159 652 1161 654 1162 659 1163 663 1162 669 1162 670 1162 673 1161 677 1161 678 1158 680 1155 681 1150 684 1148 684 1141 685 1138 686 1137 686 1136 686 1136 685 1136 684"/><path d="M1218 564 1217 564 1213 563 1182 566 1176 566 1173 566 1171 566 1170 566 1166 568 1165 568 1163 568 1162 569 1162 571 1162 578 1162 579 1162 580 1162 586 1161 589 1161 596 1161 598 1158 605 1158 606 1160 605 1161 605 1165 606 1169 605 1170 605 1172 605 1177 605 1180 606 1189 607 1194 607 1204 607 1211 607 1218 606 1223 605 1226 605"/><path d="M1207 571 1213 570 1221 571 1224 571 1230 570 1233 571 1237 571 1241 571 1242 571 1242 572 1242 573 1243 575 1243 577 1244 581 1244 582 1244 588 1246 590 1246 593 1246 596 1247 596 1246 598 1247 599 1246 599 1247 599 1245 601 1242 603 1239 603 1230 606 1229 606 1226 605"/><path d="M1199 674 1199 675 1200 674 1202 673"/><path d="M1213 674 1215 675"/><path d="M1225 675 1226 675 1225 675 1225 674 1229 671"/><path d="M1234 656 1232 657 1232 656"/><path d="M1337 497 1336 496 1335 496 1332 495 1324 495 1317 496 1312 498 1306 501 1304 502 1300 504 1298 505 1296 508 1291 515 1287 522 1284 529 1280 539 1277 554 1276 562 1275 570 1274 580 1274 595 1275 604 1276 612 1276 616 1278 623 1279 625 1282 632 1284 637 1286 642 1288 647 1289 648 1290 651 1296 659 1300 664 1302 666 1304 666 1305 665 1306 664"/><path d="M1295 668 1295 669 1298 671 1302 675 1307 677 1312 679 1318 680 1323 680 1332 680 1341 676 1343 675 1346 671 1348 669 1348 666"/><path d="M1350 492 1356 495 1364 499 1370 503 1374 508 1376 512 1378 514 1380 520 1386 532 1386 533 1388 537 1388 541 1391 561 1391 562 1391 571 1391 575 1391 579 1391 584 1391 589 1391 590 1391 592 1391 596 1391 602 1390 612 1390 616 1388 625 1387 629 1385 634 1384 638 1384 640 1382 644 1379 652 1379 653 1378 654 1376 658 1373 661 1368 665 1366 666 1364 666 1357 669 1356 669 1353 670 1350 670 1347 668"/><path d="M1355 547 1355 548 1354 548 1352 550 1344 561 1335 571 1332 575 1328 579 1326 583 1320 589 1316 594 1314 597 1308 602 1309 601"/><path d="M1360 577 1360 578 1359 577 1358 578 1354 584 1349 588 1344 593 1343 593 1338 598 1334 602 1332 605 1325 611 1320 617 1317 622 1316 623 1315 625 1314 626 1312 628 1312 629 1312 628"/><path d="M1354 546 1354 544 1353 542 1351 539 1349 538 1347 535 1346 535 1345 533 1340 530 1339 530 1336 529 1334 530 1332 529 1330 529 1328 529 1326 529 1325 530 1322 530 1320 531 1318 532 1317 533 1316 533 1314 535 1310 540 1306 545 1305 548 1303 550 1302 555 1300 559 1299 561 1299 563 1298 569 1298 574 1299 577 1299 583 1300 587 1300 589 1301 592 1301 595 1302 598 1303 598 1303 597"/><path d="M1311 627 1312 628 1312 631 1312 634 1312 635 1313 637 1315 642 1317 645 1318 647 1320 648 1322 650 1328 653 1332 654 1337 654 1338 655 1342 654 1346 651 1349 648 1350 648 1354 644 1357 639 1361 633 1360 632 1362 630 1363 629 1363 628 1366 620 1366 618 1366 613 1366 612 1367 602 1367 597 1365 590 1364 587 1364 585 1361 581 1360 580 1361 578 1362 576 1361 575"/><path d="M1350 478 1350 477 1352 478 1354 478 1359 478 1365 479 1369 481 1372 486 1374 488 1375 488"/><path d="M1344 463 1344 464 1344 463 1350 464 1366 467 1373 469 1375 470 1379 473 1381 476 1382 476 1387 482"/><path d="M1342 450 1342 449 1343 450 1347 450 1352 450 1378 454 1383 456 1387 457 1392 460 1395 463 1397 466 1401 472 1406 478"/><path d="M1493 493 1493 492 1494 491 1493 490 1492 489 1489 488 1488 487 1487 487 1484 486 1480 486 1473 486 1470 485 1467 485 1454 488 1453 488 1452 489 1450 490 1446 492 1443 494 1436 500 1431 505 1425 515 1424 518 1423 521 1423 522 1420 526 1417 535 1416 545 1416 551 1417 553 1417 554 1417 558 1418 562 1419 565 1419 566 1420 568 1420 571 1422 573 1420 573 1419 571"/><path d="M1488 490 1488 488 1489 489 1498 495 1503 500 1505 503 1512 515 1514 520 1516 524 1517 525 1517 526 1518 527 1518 529 1518 530"/><path d="M1420 576 1420 574 1419 578 1418 583 1418 586 1418 591 1418 595 1418 601 1418 605 1420 610 1420 615 1422 624 1425 631 1426 639 1429 646 1430 647 1432 652 1434 655 1437 659 1442 663 1446 665 1447 667 1451 668 1454 668 1459 667 1464 668 1469 666 1471 665 1475 663 1476 662 1479 660 1483 658 1486 656 1491 652 1494 648 1497 643 1508 623 1511 615 1515 608 1519 595 1519 594 1520 592 1523 581 1523 571 1524 566 1524 565 1524 564 1524 561 1523 559 1523 558 1523 556 1523 553 1521 546 1521 540 1521 535 1520 533 1520 532 1519 532 1519 531 1518 529 1517 528 1516 527 1514 526"/><path d="M1480 543 1484 540 1483 541 1484 541 1483 541 1481 545 1476 551 1467 563 1459 572 1456 575 1452 583 1451 585 1451 586 1448 589 1444 594 1446 592"/><path d="M1495 559 1496 558 1495 559 1489 565 1485 571 1479 579 1469 592 1462 603 1458 608 1458 609 1458 608 1458 606"/><path d="M1485 537 1485 535 1485 536 1486 535 1486 533 1487 531 1485 527 1486 524 1485 522 1484 522 1483 519 1482 518 1478 515 1476 513 1474 512 1471 511 1466 511 1463 511 1457 515 1452 520 1451 522 1448 526 1445 531 1442 537 1441 540 1441 541 1440 542 1437 553 1436 558 1435 560 1436 565 1435 572 1436 580 1437 584 1438 588 1438 589 1438 592 1439 592 1437 591 1437 590"/><path d="M1455 609 1455 610 1454 611 1454 613 1454 618 1454 623 1456 628 1458 634 1459 636 1460 637 1461 639 1464 641 1466 642 1468 642 1470 642 1473 641 1475 640 1481 635 1484 630 1485 628 1488 624 1489 623 1488 622 1490 620 1491 618 1492 614 1492 613 1492 612 1493 609 1494 606 1495 603 1496 597 1497 592 1497 591 1497 587 1497 586 1497 582 1497 581 1497 578 1498 570 1498 568 1498 566 1498 565 1497 563 1496 561 1496 557 1496 556 1495 555 1494 553 1494 551"/><path d="M1484 693 1483 693 1484 696 1488 703 1490 704 1492 706 1497 709 1501 710 1507 712 1532 715 1540 717"/><path d="M1591 487 1592 486 1591 488 1588 492 1584 497 1581 501 1578 506 1573 512 1570 516 1568 517 1565 522 1562 526 1561 526 1557 531 1555 533 1554 533 1553 535 1553 534 1551 538 1550 538 1548 540 1545 544 1544 544 1545 544 1544 545 1543 548 1544 548 1547 549 1550 549 1552 550 1554 550 1569 550 1573 549"/><path d="M1590 491 1591 489 1595 488 1599 486 1604 484 1606 484 1611 483 1616 482 1617 482 1618 482 1620 484 1620 489 1620 499 1617 532 1617 536 1618 542 1617 549 1618 555 1617 562 1617 565 1617 569"/><path d="M1581 555 1582 558 1581 555 1581 554 1580 554 1579 556 1578 559 1576 565 1575 574 1575 588 1574 608 1575 613 1574 618 1574 621 1574 623 1574 626 1575 629 1575 631 1575 632 1575 633 1575 634 1573 634 1572 635 1569 635 1567 635 1562 635 1561 636 1558 636 1551 636 1549 635 1547 635 1543 636 1538 635 1535 636 1533 637 1530 639 1530 641 1530 648 1530 652 1530 653 1530 655 1530 656 1530 660 1530 662 1530 663 1530 664 1529 666 1532 667 1535 668 1543 668 1551 668 1555 668 1568 668 1572 668 1582 667 1597 665 1604 664"/><path d="M1619 573 1619 576 1618 580 1618 582 1618 584 1618 595 1618 597 1618 606 1619 612 1619 615 1619 619 1620 624 1620 628 1620 632 1619 634 1619 633 1620 633 1623 633 1634 631 1640 632 1641 633 1641 636 1642 637 1642 642 1643 645 1642 653 1643 658 1641 663 1640 663 1638 665 1636 665 1629 666 1625 666 1617 665 1610 664 1607 665 1603 666"/><path d="M1516 671 1514 670 1515 671 1518 675 1519 677 1522 680 1525 681 1527 682 1537 683 1541 684"/><path d="M1499 683 1498 682 1498 683 1500 686 1501 688 1508 693 1511 696 1519 698 1534 701"/><path d="M1641 509 1640 509 1640 508 1641 508 1640 508"/><path d="M1654 515 1654 514 1654 516"/><path d="M1518 484 1524 489 1528 492 1528 493 1529 495 1529 498 1527 504"/><path d="M1525 475 1537 480 1539 482 1540 483 1542 485 1542 490"/><path d="M1539 466 1540 468 1541 469 1544 472 1549 477 1552 479 1553 480 1553 482 1553 485"/><path d="M1720 478 1720 479 1719 483 1714 491 1705 506 1700 512 1695 522 1688 531 1689 532 1687 534 1686 535 1686 536 1684 539 1684 541 1682 543 1682 544 1681 547 1681 548 1682 549 1688 551 1699 553 1708 553 1710 553 1712 551 1712 550"/><path d="M1723 489 1724 488 1723 486 1723 485 1721 485 1720 485 1720 484 1721 484 1720 484 1721 484 1720 484 1720 485 1721 485 1721 484 1722 484 1722 483 1723 483 1722 483 1723 483 1724 482 1724 481 1724 480 1725 480 1725 479 1726 479 1727 479 1732 478 1738 478 1749 477 1758 476 1758 477 1759 478 1759 480 1760 483 1759 492 1759 495 1758 504 1758 508 1758 522 1758 532 1757 545 1758 550 1759 553 1760 556 1762 560 1762 563 1763 568 1763 572 1763 573 1764 580 1766 583 1767 589 1768 592 1768 593 1769 594 1769 596 1769 597 1769 598 1768 606 1769 609 1768 617 1769 616 1769 617 1772 616 1774 616 1783 617 1791 617 1792 618 1793 619 1794 626 1794 636 1794 642 1794 648 1795 656 1794 659 1794 660 1794 661 1795 662 1792 663 1784 664 1777 664 1771 665 1764 665 1761 665 1752 665 1729 666 1719 666 1703 667 1698 667 1695 666 1692 666 1692 665 1691 665 1690 663 1690 661 1690 658 1690 657 1690 655 1688 644 1689 644 1689 639 1687 634 1687 631 1685 629 1686 628 1687 628 1691 629 1695 628 1698 628 1702 627 1711 626 1720 625 1725 623 1726 623 1726 621 1728 620 1729 618 1731 617 1731 616 1732 612 1732 610 1731 608 1731 605 1731 603 1730 600 1729 598 1729 592 1729 589 1728 583 1729 580 1728 576 1727 571 1727 566 1726 564 1726 562 1726 561 1726 557 1726 555 1726 553 1727 552 1726 552 1726 550 1725 550 1725 547 1725 548 1725 547 1724 547 1722 548 1718 549 1714 549"/><path d="M1666 525 1666 526"/><path d="M1676 496 1676 495"/><path d="M1681 483 1680 482"/><path d="M1763 460 1763 461 1763 460 1766 460 1768 461 1774 464 1777 466 1778 469 1780 472 1781 477"/><path d="M1774 447 1776 449 1784 452 1787 454 1788 455 1795 465 1795 466 1794 469 1794 470"/><path d="M1786 439 1790 441 1796 446 1796 447 1796 448 1796 450 1800 453 1801 455"/><text x="1020" y="404" textLength="346" lengthAdjust="spacingAndGlyphs">tel:</text><text x="6" y="688" textLength="1790" lengthAdjust="spacingAndGlyphs">+1-888-831-0011</text></svg></a>
+-->
 
 <section class="print-covers" aria-hidden="true">
   <div class="cover-grid" id="cover-grid"></div>
@@ -703,84 +789,18 @@
 
 <script>
 (function () {
-  var LENGTH = 26; // seconds; replaced by the real length of the audio once it is known
-  var btn = document.getElementById('play');
-  var time = document.getElementById('time');
   var audio = document.getElementById('audio');
   var themeColor = document.querySelector('meta[name="theme-color"]');
-  var remaining = LENGTH, playing = false, last = 0, raf = 0, hasAudio = true;
+  var playing = false;
 
-  function render() {
-    var s = Math.ceil(remaining);
-    var text = '00:' + (s < 10 ? '0' : '') + s;
-    if (time.textContent !== text) time.textContent = text;
-  }
-
-  // the timer follows the audio file: its length, and where playback really is
-  audio.addEventListener('loadedmetadata', function () {
-    if (!isFinite(audio.duration)) return;
-    if (remaining === LENGTH) remaining = audio.duration;
-    LENGTH = audio.duration;
-    if (layer) layer.style.animationDuration = LENGTH + 's';
-    render();
-  });
-  audio.addEventListener('ended', function () { stop(true); });
-
-  // black status bar while playing or while a scan is part-way across the screen
+  // black status bar while playing
   function bar() {
-    var black = /\b(playing|scanning)\b/.test(document.body.className);
-    themeColor.content = black ? '#000000' : getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    themeColor.content = playing ? '#000000' : getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   }
 
-  function tick(now) {
-    if (!playing) return;
-    if (hasAudio && !audio.paused && audio.currentTime > 0) remaining = LENGTH - audio.currentTime;
-    else remaining -= (now - last) / 1000;
-    last = now;
-    if (remaining <= 0) { stop(true); return; }
-    render();
-    // the theme sweep crosses the page in step with the sound
-    var scan = layer && layer.getAnimations && layer.getAnimations()[0];
-    if (scan) scan.currentTime = (LENGTH - remaining) * 1000;
-    raf = requestAnimationFrame(tick);
-  }
-
-  function start() {
-    playing = true;
-    btn.textContent = 'Pause';
-    btn.setAttribute('aria-pressed', 'true');
-    document.body.classList.add('playing');
-    bar();
-    if (!active) active = tiles[hmThemes.current()];
-    markPlaying();
-    if (layer) layer.style.animationPlayState = 'running';
-    if (hasAudio) audio.play().catch(function () { hasAudio = false; });
-    last = performance.now();
-    raf = requestAnimationFrame(tick);
-  }
-
-  function stop(reset) {
-    playing = false;
-    cancelAnimationFrame(raf);
-    btn.textContent = 'Play';
-    btn.setAttribute('aria-pressed', 'false');
-    document.body.classList.remove('playing');
-    markPlaying();
-    bar();
-    audio.pause();
-    // pausing freezes the sweep; when the sound ends the new theme is fully in
-    if (layer) { if (reset) finishSweep(); else layer.style.animationPlayState = 'paused'; }
-    if (reset) {
-      remaining = LENGTH;
-      try { audio.currentTime = 0; } catch (e) {}
-    }
-    render();
-  }
-
-  function toggle() { playing ? stop(false) : start(); }
-  btn.addEventListener('click', toggle);
-
-  // the player: one cover for every colourway, all playing the same sound
+  // the player: one cover for every colourway, each playing its own sound.
+  // Tapping a cover switches the whole page to its colours and plays the sound
+  // from the top; the next tap anywhere stops it.
   var colorways = document.getElementById('colorways');
   var tiles = [], active = null;
   function markPlaying() {
@@ -790,39 +810,52 @@
       t.setAttribute('aria-pressed', on);
     });
   }
+  // marks the cover of the theme the page is showing
+  function markSelected() {
+    tiles.forEach(function (t, n) { t.toggleAttribute('data-selected', n === hmThemes.current()); });
+  }
+  function play(button, n) {
+    hmThemes.apply(n);
+    markSelected();
+    active = button;
+    playing = true;
+    document.body.classList.add('playing');
+    markPlaying();
+    bar();
+    audio.src = hmThemes.sound(n); // no player controls, so no download button
+    audio.play().catch(function () {});
+  }
+  function stop() {
+    playing = false;
+    audio.pause();
+    document.body.classList.remove('playing');
+    markPlaying();
+    bar();
+  }
+  audio.addEventListener('ended', stop);
+  // while playing, any tap or click stops the sound. A tap on a cover only stops
+  // it; the tap after that plays again. Anything else tapped still works as usual.
+  document.addEventListener('click', function (e) {
+    if (!playing) return;
+    stop();
+    if (e.target.closest && e.target.closest('.colorways')) e.stopPropagation();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (playing && e.key === 'Escape') stop();
+  });
   for (var way = 0; way < hmThemes.count; way++) (function (n) {
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'cover';
-    button.setAttribute('aria-label', 'Play colorway ' + (n + 1) + ' of ' + hmThemes.count);
+    button.setAttribute('aria-label', 'Play ' + hmThemes.title(n));
     button.setAttribute('aria-pressed', 'false');
     button.appendChild(document.createElement('i'));
     hmThemes.paint(button, n);
-    button.addEventListener('click', function () {
-      if (playing && active === button) { stop(false); return; }
-      if (active !== button) { // a different cover starts the sound from the top
-        remaining = LENGTH;
-        try { audio.currentTime = 0; } catch (e) {}
-        last = performance.now();
-        render();
-        active = button;
-        sweepTo(n); // the page takes on the colours of the cover being played
-      }
-      if (playing) markPlaying(); else start();
-    });
+    button.addEventListener('click', function () { play(button, n); });
     tiles.push(button);
-    colorways.appendChild(button);
+    if (colorways) colorways.appendChild(button); // the tiles are commented out in the HTML for now
   })(way);
-  // marks the cover that was picked; it starts as the theme the page opened with
-  function markSelected(selected) {
-    tiles.forEach(function (t, n) { t.toggleAttribute('data-selected', n === selected); });
-  }
-  markSelected(hmThemes.current());
-  // marks the cover of the theme the page is showing now
-  function markShowing() {
-    tiles.forEach(function (t, n) { t.toggleAttribute('data-showing', n === hmThemes.current()); });
-  }
-  markShowing();
+  markSelected();
 
   // the wordmark: each letter is its own element so it can play a note
   var mark = document.querySelector('.wordmark');
@@ -925,9 +958,10 @@
       wake().then(function () { if (mouse) note(NOTES[i % NOTES.length]); }, function () {});
     });
   });
-  // clicking Print or Contrast plays the same tone, just below the piano's range
-  ['.top-bar .print-btn', '.top-bar .a11y-btn'].forEach(function (selector) {
+  // clicking Print, Contrast, the hotline or the screenshots' arrow plays the same tone, just below the piano's range
+  ['.print-btn', '.a11y-btn', '.tel-link', '.tel-number', '.mail-link', '.mail-address', '.tel-big', '.shots-next'].forEach(function (selector) {
     var button = document.querySelector(selector);
+    if (!button) return; // the big hotline is commented out in the HTML for now
     function sound() { wake().then(function () { note(196.00); }, function () {}); }
     // on press rather than click, so Print's tone starts before the print dialog opens
     button.addEventListener('pointerdown', sound);
@@ -937,16 +971,207 @@
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
+  // the blinking line: the next saying after every third blink, or every 4 seconds
+  // when motion is reduced and nothing blinks
+  (function () {
+    function next(el) {
+      var says = el.children, i = [].indexOf.call(says, el.querySelector('.on'));
+      says[i].classList.remove('on');
+      says[i].setAttribute('aria-hidden', 'true');
+      i = (i + 1) % says.length;
+      says[i].classList.add('on');
+      says[i].removeAttribute('aria-hidden');
+    }
+    document.querySelector('.ticker').addEventListener('animationiteration', function (e) {
+      if (!e.target.classList.contains('blink')) return;
+      e.target.blinks = (e.target.blinks || 0) + 1;
+      if (e.target.blinks % 3 === 0) next(e.target);
+    });
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(function () { [].forEach.call(document.querySelectorAll('.blink'), next); }, 4000);
+    }
+  })();
+
+  // a random number of voicemails (2 to 99) and text messages (1 to 40) on each visit,
+  // set before the ticker is copied; more keep coming in while the page is open
+  (function () {
+    var inbox = [
+      { selector: '.voicemails', one: 'voicemail', many: 'voicemails', count: 2 + Math.floor(Math.random() * 98), wait: [20, 60] },
+      { selector: '.texts', one: 'text message', many: 'text messages', count: 1 + Math.floor(Math.random() * 40), wait: [6, 25] }
+    ];
+    function write(box) {
+      var text = 'You have ' + box.count + ' ' + (box.count === 1 ? box.one : box.many);
+      [].forEach.call(document.querySelectorAll(box.selector), function (el) { el.textContent = text; });
+    }
+    function later(box) { // the next one arrives a random number of seconds from now
+      var s = box.wait[0] + Math.random() * (box.wait[1] - box.wait[0]);
+      setTimeout(function () { box.count++; write(box); size(); later(box); }, s * 1000);
+    }
+    inbox.forEach(function (box) { write(box); later(box); });
+  })();
+  // a random cover colour is "viral" on each visit: never the same one twice in a row,
+  // and never the colour the page opened in
+  (function () {
+    var colors = ['Cream (#F8F3ED)', 'Terracotta (#C55444)', 'Teal (#64B5B6)', 'Mist (#D6E4E4)', 'Blue (#0203FD)', 'Green (#14FE09)', 'Sky Blue (#6BCAE8)', 'Pink (#FB8CF5)', 'Navy (#354A9B)', 'Sand (#F2D18C)', 'Black (#151610)', 'Gray (#888282)', 'Purple (#614A90)', 'Lime (#D2FC3A)', 'Azure (#34A8FF)', 'Red (#FF3D3E)'];
+    var last = null, page = getComputedStyle(document.documentElement).getPropertyValue('--outer').trim().toUpperCase();
+    try { last = localStorage.getItem('hm-viral'); } catch (e) {}
+    colors = colors.filter(function (c) { return c !== last && (!page || c.indexOf(page) < 0); });
+    var color = colors[Math.floor(Math.random() * colors.length)];
+    try { localStorage.setItem('hm-viral', color); } catch (e) {}
+    var el = document.querySelector('.viral');
+    if (!el) return; // commented out in the HTML for now
+    el.textContent = color + ' is viral';
+    el.hidden = false;
+  })();
+
   // morning, afternoon or evening where the visitor is
   (function () {
-    var el = document.getElementById('weather');
     function part() {
       var h = new Date().getHours();
-      el.textContent = 'It\u2019s currently ' + (h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : 'evening');
+      var text = 'It\u2019s currently ' + (h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : 'evening');
+      [].forEach.call(document.querySelectorAll('.weather'), function (el) { el.textContent = text; });
+      size();
     }
     part();
     setInterval(part, 60000);
   })();
+
+  // the big telephone fades in when it is scrolled to, and again each time it is
+  (function () {
+    if (!window.IntersectionObserver) return;
+    var tel = document.querySelector('.tel-big');
+    if (!tel) return;
+    tel.classList.add('fades');
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.intersectionRatio >= 0.5) tel.classList.add('seen');
+        else if (!e.isIntersecting) tel.classList.remove('seen');
+      });
+    }, { threshold: [0, 0.5] }).observe(tel);
+  })();
+
+  // the last screenshot: the sidewalk clip, dithered frame by frame like the other
+  // screenshots. Light pixels take the page colour; dark pixels take the text colour
+  // at the same 38% the other screenshots are faded to
+  (function () {
+    var video = document.querySelector('video.clip'), shot = document.querySelector('.clip-shot');
+    if (!video || !shot) return;
+    var W = 375, H = 812, VH = 777; // the bottom of every screenshot is cropped off
+    var canvas = shot.querySelector('canvas'), x = canvas.getContext('2d');
+    var src = document.createElement('canvas');
+    src.width = W; src.height = VH;
+    var sx = src.getContext('2d', { willReadFrequently: true });
+    var out = x.createImageData(W, H), err = new Float32Array(W * H);
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function rgb(css) { return (css.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); }
+    function draw() {
+      if (video.readyState < 2) return;
+      var dither = document.querySelector('.dither'), other = document.querySelector('.shot > span[role="img"]:not(.clip-shot)');
+      var light = rgb(getComputedStyle(dither).backgroundColor), ink = rgb(getComputedStyle(other).backgroundColor);
+      var dark = light.map(function (c, i) { return Math.round(c * 0.62 + ink[i] * 0.38); });
+      sx.drawImage(video, 0, 0, W, VH);
+      var px = sx.getImageData(0, 0, W, VH).data, d = out.data, i, n = W * H;
+      for (i = 0; i < n; i++) err[i] = i < W * VH ? 0.15 + 0.85 * Math.min(1, px[i * 4] / 255 / 1.15) : 1;
+      for (i = 0; i < n; i++) { // Floyd-Steinberg
+        var v = err[i], on = v >= 0.5, e = v - (on ? 1 : 0), col = i % W, c = on ? light : dark;
+        if (col < W - 1) err[i + 1] += e * 7 / 16;
+        if (i + W < n) {
+          if (col > 0) err[i + W - 1] += e * 3 / 16;
+          err[i + W] += e * 5 / 16;
+          if (col < W - 1) err[i + W + 1] += e / 16;
+        }
+        d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
+      }
+      x.putImageData(out, 0, 0);
+    }
+    if (video.requestVideoFrameCallback) {
+      video.requestVideoFrameCallback(function frame() { draw(); video.requestVideoFrameCallback(frame); });
+    } else {
+      setInterval(function () { if (!video.paused) draw(); }, 100);
+    }
+    video.addEventListener('loadeddata', draw);
+    // new colours (a theme, Contrast) redraw it even while it is paused
+    new MutationObserver(function () { setTimeout(draw, 0); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+    // loads and plays only near the screen; holds on its first frame when motion is reduced
+    function show(near) {
+      if (still) { if (near && video.readyState < 2) video.load(); return; }
+      if (near) video.play().catch(function () {}); else video.pause();
+    }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) { show(entries[entries.length - 1].isIntersecting); }, { rootMargin: '50%' }).observe(shot);
+    } else show(true);
+  })();
+
+  // the footer ticker: enough copies of the set to fill the window
+  function size() {
+    var row = document.querySelector('.ticker'), set = row.querySelector('.ticker-set');
+    var width = set.getBoundingClientRect().width;
+    if (!width) return;
+    row.style.setProperty('--set', width + 'px');
+    row.style.animationDuration = width / 45 + 's'; // 45px a second
+    while (row.children.length * width < row.parentNode.clientWidth + width) row.appendChild(copy(set));
+  }
+  function copy(set) { // works like the original, but screen readers and the Tab key skip it
+    var c = set.cloneNode(true);
+    c.classList.add('copy');
+    c.setAttribute('aria-hidden', 'true');
+    c.removeChild(c.querySelector('.print-note'));
+    c.querySelector('.made-by').tabIndex = -1;
+    ['.print-btn', '.a11y-btn', '.tel-link', '.tel-number', '.mail-link', '.mail-address'].forEach(function (selector) {
+      var button = c.querySelector(selector), original = set.querySelector(selector);
+      button.tabIndex = -1;
+      button.addEventListener('pointerdown', function () { wake().then(function () { note(196.00); }, function () {}); });
+      if (button.tagName === 'BUTTON') button.addEventListener('click', function () { original.click(); });
+    });
+    return c;
+  }
+  // Made by Bell Kiosk: a different drawing every 3 seconds
+  var drawing = 0;
+  setInterval(function () {
+    drawing = (drawing + 1) % 10;
+    document.querySelector('.ticker').style.setProperty('--bk', 'var(--bk-' + drawing + ')');
+  }, 3000);
+
+  // the temperature in the main city of the visitor's time zone, from Open-Meteo.
+  // No location permission needed; if anything fails it just isn't shown.
+  (function () {
+    if (!window.fetch) return;
+    var zone = '', place;
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var city = zone.indexOf('/') > 0 ? zone.split('/').pop().replace(/_/g, ' ') : '';
+    if (!city || /^Etc\//.test(zone)) return;
+    // Open-Meteo's weather codes (WMO) in plain words
+    function sky(code, day) {
+      return code <= 1 ? (day ? 'sunny' : 'clear') : code === 2 ? 'partly cloudy' : code === 3 ? 'cloudy' :
+        code <= 48 ? 'foggy' : code <= 57 ? 'drizzling' : code <= 67 ? 'raining' : code <= 77 ? 'snowing' :
+        code <= 82 ? 'raining' : code <= 86 ? 'snowing' : 'stormy';
+    }
+    function show(selector, text) {
+      [].forEach.call(document.querySelectorAll(selector), function (el) { el.textContent = text; el.hidden = false; });
+    }
+    function get(url) { return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+    function update() {
+      var f = /^en-US/.test(navigator.language || '');
+      (place ? Promise.resolve(place) : get('https://geocoding-api.open-meteo.com/v1/search?count=10&name=' + encodeURIComponent(city)).then(function (d) {
+        return place = (d.results || []).filter(function (r) { return r.timezone === zone; })[0];
+      })).then(function (p) {
+        if (!p) return;
+        return get('https://api.open-meteo.com/v1/forecast?current=temperature_2m,weather_code,is_day&latitude=' + p.latitude + '&longitude=' + p.longitude +
+          '&temperature_unit=' + (f ? 'fahrenheit' : 'celsius')).then(function (d) {
+          var t = Math.round(d.current.temperature_2m);
+          show('.temp', t + '\u00b0' + (f ? 'F' : 'C') + ' and ' + sky(d.current.weather_code, d.current.is_day) + ' in ' + city);
+          size();
+        });
+      }).catch(function () {});
+    }
+    update();
+    setInterval(update, 30 * 60000);
+  })();
+
+  window.addEventListener('resize', size);
+  window.addEventListener('load', size);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 
   // screenshot strip: edge fades and the arrow
   var strip = document.querySelector('.shots');
@@ -967,160 +1192,29 @@
   // the arrow and a click on any screenshot both move to the next one
   strip.addEventListener('click', advance);
   arrow.addEventListener('click', advance);
-  // the arrow makes a little snap: a few milliseconds of filtered noise
-  function snap() {
-    if (!synth || synth.state !== 'running') return;
-    var rate = synth.sampleRate, length = Math.floor(rate * 0.02), rise = Math.floor(rate * 0.0015);
-    var buffer = synth.createBuffer(1, length, rate), data = buffer.getChannelData(0);
-    // a softened start and a gentler tail keep it from sounding like a crack
-    for (var i = 0; i < length; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.min(1, i / rise) * Math.pow(1 - i / length, 3);
-    }
-    var source = synth.createBufferSource(), filter = synth.createBiquadFilter(), gain = synth.createGain();
-    source.buffer = buffer;
-    filter.type = 'bandpass';
-    filter.frequency.value = 1800;
-    filter.Q.value = 1.5;
-    gain.gain.value = 0.5;
-    source.connect(filter).connect(gain).connect(synth.destination);
-    source.start();
-  }
-  arrow.addEventListener('click', function () { wake().then(snap, function () {}); });
 
-  // FAQs: a short soft click, nudged up a little when one opens and down when it closes
-  function glide(from, to) {
-    if (!synth || synth.state !== 'running') return;
-    var t = synth.currentTime, osc = synth.createOscillator(), gain = synth.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(from, t);
-    osc.frequency.exponentialRampToValueAtTime(to, t + 0.03);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.1, t + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-    osc.connect(gain).connect(synth.destination);
-    osc.start(t);
-    osc.stop(t + 0.07);
-  }
-  // listens for clicks, not the toggle event, so printing (which opens every FAQ) stays silent
+  // FAQs: the same tone as the screenshots' arrow when one is opened or closed.
+  // listens for presses, not the toggle event, so printing (which opens every FAQ) stays silent
   [].forEach.call(document.querySelectorAll('.faqs summary'), function (summary) {
-    summary.addEventListener('click', function () {
-      var opening = !summary.parentNode.open; // the click lands before the FAQ changes
-      wake().then(function () { opening ? glide(440, 520) : glide(520, 440); }, function () {});
+    function sound() { wake().then(function () { note(196.00); }, function () {}); }
+    summary.addEventListener('pointerdown', sound);
+    summary.addEventListener('keydown', function (e) {
+      if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) sound();
     });
   });
   function advance() {
     var to = 0;
     if (!strip.classList.contains('at-end')) {
       var shots = strip.children;
+      var room = parseFloat(getComputedStyle(strip).paddingLeft) || 0; // the shadow room
       to = strip.scrollWidth;
       for (var i = 0; i < shots.length; i++) {
-        if (!shots[i].hidden && shots[i].offsetLeft - strip.offsetLeft > strip.scrollLeft + 2) { to = shots[i].offsetLeft - strip.offsetLeft; break; }
+        var left = shots[i].offsetLeft - strip.offsetLeft - room;
+        if (!shots[i].hidden && left > strip.scrollLeft + 2) { to = left; break; }
       }
     }
     strip.scrollTo({ left: to, behavior: 'smooth' });
   }
-
-  // Playing a cover sweeps the whole page across to that cover's theme,
-  // taking the full length of the sound to get there
-  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var layer = null, twins = null, target = 0, iconTimer = 0;
-  var held = []; // earlier sweeps, stopped where they were when another cover was picked
-  var live = ['.top', 'main', '.listen', 'footer'].map(function (s) { return document.querySelector(s); });
-  function finishSweep() {
-    if (!layer) return;
-    clearInterval(iconTimer);
-    hmThemes.apply(target);
-    layer.remove();
-    held.forEach(function (h) { h.layer.remove(); });
-    held = [];
-    layer = twins = null;
-    markShowing();
-    document.body.classList.remove('scanning');
-    bar();
-  }
-  // stops the sweep where it is, so the next one can pass over it without the page jumping
-  function holdSweep() {
-    clearInterval(iconTimer);
-    layer.style.animationPlayState = 'paused';
-    var scan = layer.getAnimations()[0], at = scan ? scan.currentTime : 0;
-    // anything this sweep has already passed is hidden behind it for good
-    held = held.filter(function (h) {
-      if (h.at > at) return true;
-      h.layer.remove();
-      return false;
-    });
-    held.push({ layer: layer, twins: twins, at: at });
-  }
-  // runs fn on the copy of el in every sweep on the page
-  function eachCopy(el, fn) {
-    held.map(function (h) { return h.twins; }).concat(twins).forEach(function (map) {
-      var copy = map && map.get(el);
-      if (copy) fn(copy);
-    });
-  }
-  function sweepTo(next) {
-    markSelected(next);
-    if (layer) holdSweep();
-    else if (next === hmThemes.current()) return;
-    if (calm) { hmThemes.apply(next); markShowing(); bar(); return; }
-    target = next;
-    layer = document.createElement('div');
-    layer.className = 'theme-next';
-    layer.style.animationDuration = LENGTH + 's';
-    layer.setAttribute('aria-hidden', 'true');
-    layer.inert = true;
-    twins = new WeakMap();
-    live.forEach(function (el) {
-      var copy = el.cloneNode(true);
-      layer.appendChild(copy);
-      (function pair(a, b) {
-        twins.set(a, b);
-        b.removeAttribute('id');
-        for (var i = 0; i < a.children.length; i++) pair(a.children[i], b.children[i]);
-      })(el, copy);
-    });
-    twins.get(audio).removeAttribute('src');
-    hmThemes.paint(layer, next);
-    // the side the sweep has reached is already showing the new theme
-    tiles.forEach(function (t, n) { twins.get(t).toggleAttribute('data-showing', n === next); });
-    document.body.appendChild(layer);
-    document.body.classList.add('scanning');
-    twins.get(strip).scrollLeft = strip.scrollLeft;
-    // the favicon gets the same line, moving across in step with the page
-    var column = -1;
-    iconTimer = setInterval(function () {
-      var anim = layer && layer.getAnimations && layer.getAnimations()[0];
-      if (!anim) return;
-      var timing = anim.effect.getComputedTiming();
-      var c = Math.round((timing.progress || 0) * 64);
-      if (c === column) return;
-      column = c;
-      hmThemes.sweepIcon(next, c / 64);
-    }, 100);
-    layer.addEventListener('animationend', function (e) {
-      if (e.target === layer) finishSweep();
-    });
-  }
-  // keep the copy in step with the real page: timer, Play/Pause, toggles, highlights
-  new MutationObserver(function (list) {
-    if (!twins) return;
-    list.forEach(function (m) {
-      var el = m.target.nodeType === 1 ? m.target : m.target.parentNode;
-      if (!el) return;
-      eachCopy(el, function (copy) {
-        if (m.type === 'attributes') {
-          if (m.attributeName === 'id') return;
-          var v = el.getAttribute(m.attributeName);
-          if (v === null) copy.removeAttribute(m.attributeName); else copy.setAttribute(m.attributeName, v);
-        } else if (!el.children.length && copy.textContent !== el.textContent) {
-          copy.textContent = el.textContent;
-        }
-      });
-    });
-  }).observe(document.body, { subtree: true, attributes: true, childList: true, characterData: true });
-  strip.addEventListener('scroll', function () {
-    eachCopy(strip, function (copy) { copy.scrollLeft = strip.scrollLeft; });
-  }, { passive: true });
 
   document.querySelector('.print-btn').addEventListener('click', function () { window.print(); });
 

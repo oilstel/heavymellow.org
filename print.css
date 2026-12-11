@@ -31,20 +31,21 @@ body {
 
 /* things that only make sense on a screen */
 .notch,
-.theme-next,
-.player,
 .shots-next,
-.print-btn,
-.a11y-btn,
+.foot-icons,
 .shot img.covers,
+.shot > video.clip,
+.shot > .clip-shot,
 audio,
 .faqs summary svg { display: none !important; }
 
 /* the piano, the tagline and the player stay on screen */
 .top,
-.listen { display: none !important; }
+.listen,
+.tel-big { display: none !important; }
 
-main {
+main,
+.faqs-wrap {
   display: block;
   max-width: none;
   padding: 0;
@@ -170,17 +171,6 @@ main {
           mask-image: none !important;
 }
 .shots::after { display: none; }
-/* "or" in the gap between the ringtone and alarm screenshots (the third and fourth) */
-.shots::before {
-  content: "or";
-  position: absolute;
-  top: 50%;
-  left: calc((3 * 1.6 + 2 * 0.25) * var(--in));
-  width: calc(0.25 * var(--in));
-  transform: translateY(-50%);
-  text-align: center;
-  font-size: calc(11 * var(--pt));
-}
 /* each instruction stays on its screenshot, on a white highlight outlined in black */
 .step {
   padding: calc(6 * var(--pt));
@@ -195,13 +185,11 @@ main {
   -webkit-print-color-adjust: exact;
           print-color-adjust: exact;
 }
-.step .or { display: none; } /* the printed page has an "or" between the screenshots */
 .shot {
   width: calc(1.6 * var(--in));
   height: calc(1.6 * var(--in) * 2331 / 1125); /* same crop as on screen: hides the iOS home bar */
   aspect-ratio: auto;
   border: var(--pt) solid #000;
-  border-radius: calc(8 * var(--pt));
   background: #fff;
 }
 /* swap the on-screen dither for the black-and-white print image. These are real
@@ -254,6 +242,10 @@ footer {
 }
 footer::before { display: none; }
 .print-note { display: inline; }
+/* the ticker holds still on paper: one set, laid out across the foot of the page */
+.ticker, .ticker-set { display: contents; }
+.ticker-set.copy,
+.dot, .blink, .voicemails, .texts, .temp, .viral, .tel-number, .mail-icon, .mail-address, .made-by { display: none !important; }
 .foot { /* pinned to the bottom of the first sheet only */
   position: absolute;
   left: 0;
