@@ -1,5 +1,5 @@
 // Colour themes sampled from the client's album covers, one per sound. One is picked at random on each load.
-// Shared by index.html and terms.html; loaded in <head> so the colours are set before the page paints.
+// Loaded in <head> of index.html so the colours are set before the page paints.
 (function () {
   // "Accessible" mode (white on black, toggled in the footer) is remembered
   // between visits and pages; switch it on before the page paints
@@ -21,13 +21,10 @@
     ['#305b68', '#6bcae8', '#fb8cf5', '#000', 'Zero Zero Two', '10']
   ];
   var i = Math.floor(Math.random() * themes.length);
-  // a page with <html data-keep-theme> (the terms page) reuses the last theme seen
-  var keep = document.documentElement.hasAttribute('data-keep-theme');
   try {
     var last = localStorage.getItem('hm-theme');
     if (last !== null && +last >= 0 && +last < themes.length) {
-      if (keep) i = +last;
-      else if (+last === i) i = (i + 1) % themes.length; // not the same theme twice in a row
+      if (+last === i) i = (i + 1) % themes.length; // not the same theme twice in a row
     }
     localStorage.setItem('hm-theme', i);
   } catch (e) {}
