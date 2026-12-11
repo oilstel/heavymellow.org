@@ -1,0 +1,649 @@
+:root {
+  /* default theme; a random one is applied on load by the script in <head> */
+  --bg: #6b450c;
+  --outer: #ef9529;
+  --inner: #3a1eff;
+  --ink: #000;
+  --gutter: clamp(16px, 5.5vw, 28px);
+  --col: 520px;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  /* footer stretches to the bottom of the window when the page is short */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  position: relative;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Times New Roman", Times, serif;
+  font-size: clamp(22px, 6.4vw, 30px);
+  line-height: 1.15;
+}
+
+main, .faqs-wrap {
+  flex: none;
+  width: 100%;
+  max-width: var(--col);
+  margin: 0 auto;
+  padding: var(--gutter) var(--gutter) 0;
+}
+
+/* The iPhone status bar / notch area: the page colour normally, black while
+   the audio is playing. Older Safari uses the
+   theme-color meta tag; newer Safari takes the colour of a fixed element at
+   the very top of the page, which is what this strip is for. Opened from the
+   Home Screen, it fills the whole notch area. */
+.notch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--strip);
+  z-index: 10;
+  background-color: var(--bg);
+  pointer-events: none;
+}
+.playing .notch { background-color: #000; }
+/* the strip only exists on touch devices (phones, tablets), not on desktop */
+:root { --strip: 0px; }
+@media (hover: none) and (pointer: coarse) {
+  :root { --strip: max(env(safe-area-inset-top), 5px); }
+}
+
+/* Top of the page: the piano on the moving gradient, fading into the page colour */
+.top {
+  --fade: clamp(56px, 14vw, 96px);
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  padding: var(--strip) 0 var(--fade);
+  color: #000;
+  background:
+    linear-gradient(to bottom,
+      var(--inner) 0%, var(--outer) 25%,
+      var(--inner) 50%, var(--outer) 75%,
+      var(--inner) 100%);
+  background-size: 100% 400%;
+  animation: drift 40s ease-in-out infinite alternate;
+}
+.top::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--fade);
+  background: linear-gradient(to top, var(--bg) 0%, transparent 100%);
+  pointer-events: none;
+}
+.top > * { position: relative; }
+/* tap to play (right, pointing up), then find & download (left, pointing down) */
+.top-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5em var(--gutter) 0;
+}
+/* the tagline, centred on its own row */
+.top-bar { padding: 0.4em var(--gutter); }
+.tagline { margin: 0; font: inherit; text-align: center; }
+@media screen and (max-width: 999px) {
+  .top-bar { --bar-pad: 8px; padding: 0.2em var(--bar-pad) 0.3em; }
+  .tagline {
+    /* shrinks on narrow screens so it always fits on one line */
+    font-size: min(1em, (100cqw - 2 * var(--bar-pad)) / 15.2);
+    white-space: nowrap;
+  }
+}
+
+/* Cover */
+.cover {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  aspect-ratio: 1 / 1.01;
+  background: var(--outer);
+  place-items: center;
+}
+.cover i {
+  display: block;
+  width: 57%;
+  aspect-ratio: 1;
+  background: var(--inner);
+}
+/* Player: one cover for every colourway, each playing its own sound */
+.listen {
+  flex: none;
+  width: 100%;
+  max-width: 1200px;
+  margin: clamp(64px, 18vw, 112px) auto 0;
+  padding: 0 var(--gutter);
+}
+/* no space for the player while its tiles are commented out */
+.listen:not(:has(.colorways)) { margin-top: 0; }
+.colorways {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(10px, 3vw, 20px);
+}
+@media (min-width: 601px) {
+  .colorways { grid-template-columns: repeat(5, 1fr); }
+}
+/* while one cover plays, the others show their colour names and codes, as in Contrast mode */
+@media screen {
+  .playing .colorways .cover:not(.on) { font: inherit; container-type: inline-size; }
+  .playing .colorways .cover:not(.on),
+  .playing .colorways .cover:not(.on) i {
+    position: relative;
+    background: none;
+    border: 1.5px solid currentColor;
+    color: inherit;
+  }
+  .playing .colorways .cover:not(.on)::before,
+  .playing .colorways .cover:not(.on) i::before {
+    position: absolute;
+    top: 0.4em;
+    left: 0.5em;
+    right: 0.4em;
+    font-size: 7.5cqw;
+    font-style: normal;
+    line-height: 1.15;
+    text-align: left;
+  }
+  .playing .colorways .cover:not(.on)::before { content: var(--outer-label, ""); }
+  /* narrow enough that every inner label breaks between the name and the code */
+  .playing .colorways .cover:not(.on) i::before { content: var(--inner-label, ""); right: auto; width: 5.6em; }
+}
+
+/* Instructions, on a black bar centred on top of each screenshot, in the page colour */
+.step {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0 0.5em;
+  text-align: center;
+  font-size: min(0.9em, 8.6cqw); /* shrinks with the screenshot so no caption line wraps */
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.step > span {
+  padding: 0.12em 0.35em;
+  background: #000;
+  color: var(--bg);
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--outer);
+  outline-offset: 4px;
+}
+
+/* Screenshots */
+.shots-wrap { position: relative; }
+.shots {
+  --gap: clamp(20px, 7vw, 40px);
+  --fade-r: 26%;
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* room above, below and to the left for the screenshots' shadows (the strip
+     clips anything outside it), taken back by the margins; screenshots still
+     snap flush with the column */
+  --shadow-room: 16px;
+  padding: 16px 0 20px var(--shadow-room);
+  margin: -16px 0 -20px calc(-1 * var(--shadow-room));
+  scroll-padding-left: var(--shadow-room);
+  /* screenshots stay inside the column; the next one fades out at the right
+     edge. Every screenshot snaps flush with the column's left edge. */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-r)), transparent calc(100% - var(--fade-r) * .3));
+          mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-r)), transparent calc(100% - var(--fade-r) * .3));
+}
+/* trailing space so the last screenshot can also reach the left edge */
+.shots::after {
+  content: "";
+  flex: none;
+  width: calc(44% - var(--gap));
+}
+.shots-next {
+  /* sits to the right of the screenshots, over the faded edge, halfway down */
+  position: absolute;
+  top: 50%;
+  right: -0.5em; /* nudged out into the page margin */
+  transform: translateY(-50%);
+  margin: 0;
+  color: inherit;
+  background: none;
+  font-size: inherit;
+  /* circle with the arrow centred in it */
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  width: 1.6em;
+  height: 1.6em;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.shots-next[hidden] { display: none; }
+.shots-next svg { display: block; width: 0.95em; height: auto; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.shots-next.back svg { transform: scaleX(-1); }
+.shots::-webkit-scrollbar { display: none; }
+.shot {
+  cursor: pointer;
+  /* a slight drop shadow instead of an outline */
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+}
+.shot {
+  position: relative;
+  flex: none;
+  width: 56%;
+  scroll-snap-align: start;
+  container-type: inline-size;
+  /* crop the bottom of each screenshot to hide the iOS home bar */
+  aspect-ratio: 1125 / 2331;
+  overflow: hidden;
+  /* rounded like a phone's screen: the same curve on every corner, so the
+     vertical radius is the horizontal one divided by the frame's height ratio */
+  border-radius: 6% / 2.9%;
+}
+/* The screenshots are 1-bit dithered masks (images/dither-*.png): the light
+   pixels take the text colour, the dark pixels take the page colour. The
+   grayscale versions are still in images/shot-*.png */
+.shot > [role="img"] { display: block; background: var(--ink); }
+/* the screenshots are faded into the page colour so the instructions on them stand out */
+.shot > [role="img"], .shot img.covers { opacity: 0.38; }
+/* the last one is the GIF from the old heavymellow.org background, filling the frame */
+/* the last one is the clip from the old heavymellow.org background, dithered by the
+   script into the same two colours as the other screenshots. The video plays
+   underneath (browsers pause videos that are hidden) and the canvas covers it */
+.shot > video.clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot > .clip-shot { position: relative; opacity: 1; background: var(--bg); }
+html.flat:not(.a11y) .shot > .clip-shot { background: var(--outer); }
+.clip-shot canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.dither {
+  display: block;
+  width: 100%;
+  aspect-ratio: 375 / 812;
+  background: var(--bg);
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+/* black-and-white copies used only by print.css */
+.shot img.print-shot { display: none; }
+/* the album covers, in colour, on top of the search screenshot */
+.shot img.covers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.faqs-wrap { padding-top: 0; }
+/* FAQs: each question is a bordered box that opens to show its answer */
+.faqs { margin-top: 2.8em; }
+.faqs details {
+  border: 1.5px solid currentColor;
+  margin-top: 0.7em; /* space between boxes */
+}
+.faqs summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.4em 0.5em;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.faqs summary::-webkit-details-marker { display: none; }
+.faqs summary svg {
+  flex: none;
+  width: 0.36em;
+  height: auto;
+  fill: currentColor;
+  transition: transform 0.2s linear;
+}
+.faqs details[open] summary svg { transform: rotate(90deg); }
+.faqs p {
+  margin: 0;
+  padding: 0 0.5em 0.5em;
+}
+/* a line across the box between the question and its answer */
+@media screen {
+  .faqs p { border-top: 1.5px solid currentColor; padding-top: 0.4em; }
+}
+/* a smaller line under an answer, set as fine print */
+.faqs .fine { display: inline-block; margin-top: 0.3em; font-size: 0.65em; line-height: 1.3; }
+.faqs .fine:first-child { display: block; margin-top: 0; } /* the whole answer is small */
+.faqs a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
+}
+.faqs summary:focus-visible { outline: 2px solid var(--outer); outline-offset: -4px; }
+
+/* Footer */
+footer {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  /* the same space below the FAQs as above them (.faqs' margin-top), counting
+     the ticker's own margin (1.4em of its 0.48em text) */
+  margin-top: 0;
+  padding-top: calc(2.8em - 1.4 * 0.48em);
+  overflow: hidden;
+  container-type: inline-size;
+  color: #000; /* footer text sits on the gradient, not the page colour */
+  background:
+    linear-gradient(to bottom,
+      var(--inner) 0%, var(--outer) 25%,
+      var(--inner) 50%, var(--outer) 75%,
+      var(--inner) 100%);
+  background-size: 100% 400%;
+  animation: drift 40s ease-in-out infinite alternate;
+}
+/* fades the moving gradient into the page colour */
+footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 55%;
+  background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+  pointer-events: none;
+}
+@keyframes drift {
+  from { background-position: 0 28%; }
+  to   { background-position: 0 100%; }
+}
+
+footer > * { position: relative; }
+
+/* handwritten note below the wordmark; its arrow points up at the letters */
+.tap-hint {
+  display: block;
+  flex: none;
+  width: clamp(180px, 22cqw, 280px);
+  height: auto;
+  margin: 0 48px 0 auto;
+}
+
+/* handwritten note under that one; its arrow points down at the screenshots */
+.find-hint {
+  display: block;
+  flex: none;
+  width: min(100%, clamp(420px, 60cqw, 760px));
+  height: auto;
+  margin: 1.6em auto 0;
+}
+/* the same words as real text, invisible but laid over each handwritten note,
+   so they can be selected, copied, searched and read aloud */
+.tap-hint text, .find-hint text, .tel-big text {
+  fill: transparent;
+  stroke: none;
+  font: 110px "Times New Roman", Times, serif;
+  -webkit-user-select: text;
+          user-select: text;
+}
+.tap-hint text { font-size: 44px; }
+.tel-big text { font-size: 240px; }
+
+/* the hotline, hand drawn, at the very end, after the footer */
+.tel-big {
+  display: block;
+  flex: none;
+  /* the gap above the drawing (1807 x 764) is half of what would make
+     everything below the ticker one screen tall */
+  --w: min(100%, clamp(160px, 26vw, 340px));
+  --under: calc(clamp(56px, 14vw, 104px) + env(safe-area-inset-bottom));
+  --tall: calc(clamp(160px, 26vw, 340px) * 764 / 1807);
+  width: var(--w);
+  margin: calc((100vh - var(--tall) - var(--under)) / 2) auto var(--under);
+  margin-top: calc((100lvh - var(--tall) - var(--under)) / 2);
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+/* fades in when scrolled to (the script adds these classes) */
+.tel-big.fades { opacity: 0; transition: opacity 2s ease; }
+.tel-big.fades.seen { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tel-big.fades { opacity: 1; transition: none; } }
+.tel-big svg { display: block; width: 100%; height: auto; }
+/* keeps the lines from going faint at small sizes */
+.tel-big path { vector-effect: non-scaling-stroke; stroke-width: 0.9px; }
+
+.wordmark {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: bold;
+  font-size: 15.2cqw; /* fallback; the script fits it edge to edge */
+  line-height: 1.2; /* sets the height of the letter boxes */
+  white-space: nowrap;
+  color: var(--bg);
+}
+
+/* the letters are clickable: each one plays a note */
+.wordmark span {
+  display: inline-block;
+  box-sizing: content-box; /* the script sets the width to the letter alone */
+  border: 1px solid #000;
+  cursor: pointer;
+}
+.wordmark span + span { margin-left: -1px; } /* neighbours share one line */
+.wordmark span { -webkit-tap-highlight-color: transparent; }
+/* set by the script, not :hover, so a tap keeps it lit for a moment */
+.wordmark span.lit { background: var(--bg-opposite); color: #00e; } /* hyperlink blue */
+.wordmark .row { display: inline-block; font-style: normal; }
+.wordmark .row + .row { margin-left: -1px; }
+/* tiles overlap by 1px, so each shared edge is drawn by one tile only */
+.wordmark .row span:not(:last-child) { border-right-color: transparent; }
+/* phones: Heavy above Mellow, each word sized by the script to fill the width */
+@media screen and (max-width: 600px) {
+  .wordmark .row { display: flex; }
+  .wordmark .row + .row { margin: -1px 0 0; }
+  .wordmark .row span { flex: none; }
+  .wordmark .row:first-child > span { border-bottom-color: transparent; }
+}
+
+.foot {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 1em;
+  margin: 1.4em 0 0;
+  padding: 0 0.6em calc(0.6em + env(safe-area-inset-bottom));
+}
+/* a line from edge to edge above the time of day */
+@media screen {
+  .foot { align-items: center; border-top: 1px solid currentColor; padding-top: 0.6em; font-size: 0.48em; }
+}
+footer a { color: inherit; text-decoration: none; }
+footer a:hover, .print-btn:hover, .a11y-btn:hover { text-decoration: underline; }
+/* Print, Contrast and the hotline, hand drawn */
+.foot-icons { display: inline-flex; align-items: center; }
+.foot-icons .hand { display: block; width: auto; height: 0.85em; }
+.foot-icons .hand path { vector-effect: non-scaling-stroke; stroke-width: 0.9px; }
+/* the icons are small; the padding keeps them easy to tap */
+.foot-icons button, .foot-icons a { display: block; padding: 0.9em 0.3em; margin: -0.7em -0.3em; }
+.foot-icons .print-btn { display: flex; align-items: center; gap: 1em; }
+/* hyperlink blue on hover, like the wordmark's letters; mouse only, so a tap
+   on a phone doesn't leave an icon stuck blue */
+@media (hover: hover) {
+  .foot-icons button:hover, .foot-icons a:hover { color: #00e; }
+  /* Contrast mode is white on black, where that blue is too dark to see */
+  .a11y .foot-icons button:hover, .a11y .foot-icons a:hover { color: #7da7ff; }
+}
+.foot-icons button:focus-visible, .foot-icons a:focus-visible { color: #00e; }
+.a11y .foot-icons button:focus-visible, .a11y .foot-icons a:focus-visible { color: #7da7ff; }
+/* the footer is a ticker: the script repeats the set to fill the window, and the
+   row slides left by exactly one set, so the loop has no seam */
+@media screen {
+  .foot { flex-wrap: nowrap; justify-content: flex-start; padding-left: 0; padding-right: 0; }
+  .ticker { display: flex; flex: none; width: max-content; animation: ticker 12s linear infinite; }
+  .ticker-set { display: flex; flex: none; align-items: center; gap: 1em; padding-right: 1em; white-space: nowrap; }
+  /* holds still so the links are easy to press */
+  .ticker:has(:focus-visible) { animation-play-state: paused; }
+  @media (hover: hover) { .ticker:hover { animation-play-state: paused; } }
+}
+/* a bullet between two words with no drawing between them */
+.temp:not([hidden]) + .viral::before { content: '\2022'; margin-right: 1em; }
+/* Bell Kiosk's drawings; the script changes which one shows */
+.made-by { display: inline-flex; align-items: center; gap: 0.4em; }
+.bk {
+  width: 1.05em;
+  height: 0.85em; /* same height as the other icons */
+  background: currentColor;
+  -webkit-mask: var(--bk, var(--bk-0)) center / contain no-repeat;
+          mask: var(--bk, var(--bk-0)) center / contain no-repeat;
+}
+.blink { animation: blink 1.2s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+/* the blinking line takes turns between three sayings, stacked in one spot that is
+   as wide as the longest, so the ticker doesn't jump when they change */
+.blink { display: inline-grid; justify-items: center; }
+.blink > span { grid-area: 1 / 1; visibility: hidden; }
+.blink > .on { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+@keyframes ticker { to { transform: translateX(calc(-1 * var(--set, 0px))); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker { animation: none !important; }
+  .ticker-set.copy { display: none !important; }
+  .foot { justify-content: center !important; }
+  .ticker-set { padding-right: 0 !important; }
+}
+.print-note, .print-heading, .print-covers, .print-title { display: none; } /* print.css shows them */
+.print-btn, .a11y-btn {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Desktop: the same single column as on a phone, a bit wider and larger */
+@media (min-width: 900px) {
+  :root {
+    --col: 680px;
+    --gutter: 28px;
+  }
+  body { font-size: 34px; }
+}
+
+/* Accessible mode: the whole site white on black, and the cover drawn as two
+   outlined squares labelled with their colours. Toggled from the footer;
+   screen only, so printing is unaffected. */
+@media screen {
+  html.a11y {
+    --bg: #000 !important;
+    --bg-opposite: #fff !important;
+    --ink: #fff !important;
+    --outer: #fff !important;
+    --inner: #fff !important;
+  }
+  .a11y .cover,
+  .a11y .cover i {
+    position: relative;
+    background: none;
+    border: 1.5px solid #fff;
+  }
+  .a11y .cover::before,
+  .a11y .cover i::before {
+    position: absolute;
+    top: 0.4em;
+    left: 0.5em;
+    font-size: 0.5em;
+    font-style: normal;
+    line-height: 1.15;
+    color: #fff;
+  }
+  .a11y .cover::before { content: var(--outer-label, ""); }
+  .a11y .cover i::before { content: var(--inner-label, ""); }
+  /* the colour names on the player's covers scale with the cover and wrap to fit */
+  .a11y .colorways .cover { font: inherit; container-type: inline-size; }
+  .a11y .colorways .cover::before,
+  .a11y .colorways .cover i::before {
+    right: 0.4em;
+    font-size: 7.5cqw;
+    text-align: left;
+  }
+  /* narrow enough that every inner label breaks between the name and the code */
+  .a11y .colorways .cover i::before { right: auto; width: 5.6em; }
+  /* highlights flip to black on white */
+  .a11y .step > span { background: #fff; color: #000; }
+  .a11y .top,
+  .a11y footer {
+    background: none;
+    animation: none;
+    color: #fff;
+  }
+  .a11y .top::before,
+  .a11y footer::before { display: none; }
+  .a11y .wordmark,
+  .a11y .wordmark span { color: #fff !important; border-color: #fff; }
+  .a11y .wordmark span.lit { color: #000 !important; }
+  .a11y .playing .notch, .a11y .notch { background-color: #000; }
+}
+.a11y-btn[aria-pressed="true"] { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .top, footer { animation: none; }
+}
+
+/* Flat look: the whole page in the header colour, no gradient.
+   Switched on by class="flat" on the <html> tag; remove that class to get the gradient back. */
+@media screen {
+  html.flat .top, html.flat footer { animation: none; }
+  html.flat:not(.a11y) .top, html.flat:not(.a11y) footer { background: var(--outer); }
+  html.flat .top::before, html.flat footer::before { display: none; }
+  /* no fade to make room for, so the screenshots sit a little higher */
+  html.flat .top { padding-bottom: calc(var(--fade) * 0.5); }
+  html.flat:not(.a11y), html.flat:not(.a11y) body { background: var(--outer); }
+  html.flat:not(.a11y) .dither { background: var(--outer); }
+  /* the page is in the header colour here, so the captions are too */
+  html.flat:not(.a11y) .step > span { color: var(--caption); }
+  /* Yukon's page is nearly black, so its header, wordmark and footer use its grey */
+  html.flat.near-black:not(.a11y) .top,
+  html.flat.near-black:not(.a11y) .wordmark,
+  html.flat.near-black:not(.a11y) footer { color: var(--ink); }
+  html.flat.near-black:not(.a11y) .wordmark span { border-color: var(--ink); }
+  html.flat.near-black:not(.a11y) .wordmark .row span:not(:last-child) { border-right-color: transparent; }
+  @media (max-width: 600px) { html.flat.near-black:not(.a11y) .wordmark .row:first-child > span { border-bottom-color: transparent; } }
+  html.flat.near-black:not(.a11y) .wordmark span.lit { color: #00e; }
+  html.flat:not(.a11y) body:not(.playing) .notch { background-color: var(--outer); }
+  /* the cover of the theme showing is lifted off the page */
+  html.flat:not(.a11y) .colorways .cover[data-selected] {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+}
