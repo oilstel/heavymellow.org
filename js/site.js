@@ -262,46 +262,141 @@
 
   // the last screenshot: the sidewalk clip, dithered frame by frame like the other
   // screenshots. Light pixels take the page colour; dark pixels take the text colour
-  // at the same 38% the other screenshots are faded to
+  // at the same 38% the other screenshots are faded to.
+  // Drawn with WebGL against a blue-noise pattern, so the page never reads the video's
+  // pixels back (Safari's fingerprinting protection adds noise to that). Browsers
+  // without WebGL get the same look worked out in JavaScript instead
   (function () {
     var video = document.querySelector('video.clip'), shot = document.querySelector('.clip-shot');
     if (!video || !shot) return;
     var W = 375, H = 812, VH = 777; // the bottom of every screenshot is cropped off
-    var canvas = shot.querySelector('canvas'), x = canvas.getContext('2d');
-    var src = document.createElement('canvas');
-    src.width = W; src.height = VH;
-    var sx = src.getContext('2d', { willReadFrequently: true });
-    var out = x.createImageData(W, H), err = new Float32Array(W * H);
+    var canvas = shot.querySelector('canvas');
     var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function rgb(css) { return (css.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); }
-    function draw() {
-      if (video.readyState < 2) return;
+    function colours() { // [light, dark], 0-255
       var dither = document.querySelector('.dither'), other = document.querySelector('.shot > span[role="img"]:not(.clip-shot)');
       var light = rgb(getComputedStyle(dither).backgroundColor), ink = rgb(getComputedStyle(other).backgroundColor);
-      var dark = light.map(function (c, i) { return Math.round(c * 0.62 + ink[i] * 0.38); });
-      sx.drawImage(video, 0, 0, W, VH);
-      var px, d = out.data, i, n = W * H;
-      // a page opened straight from disk can't read the video's pixels: show the clip as it is
-      try { px = sx.getImageData(0, 0, W, VH).data; } catch (e) { shot.style.display = "none"; return; }
-      for (i = 0; i < n; i++) err[i] = i < W * VH ? 0.15 + 0.85 * Math.min(1, px[i * 4] / 255 / 1.15) : 1;
-      for (i = 0; i < n; i++) { // Floyd-Steinberg
-        var v = err[i], on = v >= 0.5, e = v - (on ? 1 : 0), col = i % W, c = on ? light : dark;
-        if (col < W - 1) err[i + 1] += e * 7 / 16;
-        if (i + W < n) {
-          if (col > 0) err[i + W - 1] += e * 3 / 16;
-          err[i + W] += e * 5 / 16;
-          if (col < W - 1) err[i + W + 1] += e / 16;
-        }
-        d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
-      }
-      x.putImageData(out, 0, 0);
+      return [light, light.map(function (c, i) { return Math.round(c * 0.62 + ink[i] * 0.38); })];
     }
+    // a page opened straight from disk can't use the video's pixels: show the clip as it is
+    function plain() { shot.style.display = 'none'; }
+
+    function webgl() {
+      var gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
+      if (!gl) return null;
+      // 64 x 64 blue noise: each pixel's rank, 0-255 (void and cluster)
+      var NOISE = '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';
+      var FRAG = [
+        '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
+        'uniform sampler2D video, noise;',
+        'uniform vec3 light, dark;',
+        'void main() {',
+        '  vec2 p = floor(gl_FragCoord.xy);',
+        '  float y = ' + (H - 1) + '.0 - p.y;', // rows counted from the top
+        '  float v = 1.0;',
+        '  if (y < ' + VH + '.0) {',
+        '    v = texture2D(video, vec2((p.x + 0.5) / ' + W + '.0, (y + 0.5) / ' + VH + '.0)).r;',
+        '    v = 0.15 + 0.85 * min(1.0, v / 1.15);', // the same levels as the print image
+        '  }',
+        '  float t = (texture2D(noise, (vec2(p.x, y) + 0.5) / 64.0).r * 255.0 + 0.5) / 256.0;',
+        '  gl_FragColor = vec4(v > t ? light : dark, 1.0);',
+        '}'
+      ].join('\n');
+      var VERT = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
+      var prog, uLight, uDark, videoTex;
+      function shader(type, src) {
+        var sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        return sh;
+      }
+      function texture(unit, filter, wrap) {
+        var t = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+        return t;
+      }
+      function setup() {
+        prog = gl.createProgram();
+        gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        var a = gl.getAttribLocation(prog, 'a');
+        gl.enableVertexAttribArray(a);
+        gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        var bytes = atob(NOISE), noise = new Uint8Array(bytes.length);
+        for (var i = 0; i < bytes.length; i++) noise[i] = bytes.charCodeAt(i);
+        texture(1, gl.NEAREST, gl.REPEAT);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 64, 64, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, noise);
+        videoTex = texture(0, gl.LINEAR, gl.CLAMP_TO_EDGE);
+        gl.uniform1i(gl.getUniformLocation(prog, 'video'), 0);
+        gl.uniform1i(gl.getUniformLocation(prog, 'noise'), 1);
+        uLight = gl.getUniformLocation(prog, 'light');
+        uDark = gl.getUniformLocation(prog, 'dark');
+        gl.viewport(0, 0, W, H);
+        return true;
+      }
+      if (!setup()) return null;
+      var ready = true;
+      canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; });
+      canvas.addEventListener('webglcontextrestored', function () { ready = setup(); draw(); });
+      function draw() {
+        if (!ready || video.readyState < 2) return;
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, videoTex);
+        try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } catch (e) { plain(); return; }
+        var c = colours();
+        gl.uniform3f(uLight, c[0][0] / 255, c[0][1] / 255, c[0][2] / 255);
+        gl.uniform3f(uDark, c[1][0] / 255, c[1][1] / 255, c[1][2] / 255);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      return draw;
+    }
+
+    function script() { // Floyd-Steinberg, in JavaScript
+      var x = canvas.getContext('2d');
+      var src = document.createElement('canvas');
+      src.width = W; src.height = VH;
+      var sx = src.getContext('2d', { willReadFrequently: true });
+      var out = x.createImageData(W, H), err = new Float32Array(W * H);
+      return function draw() {
+        if (video.readyState < 2) return;
+        var c = colours(), light = c[0], dark = c[1];
+        sx.drawImage(video, 0, 0, W, VH);
+        var px, d = out.data, i, n = W * H;
+        try { px = sx.getImageData(0, 0, W, VH).data; } catch (e) { plain(); return; }
+        for (i = 0; i < n; i++) err[i] = i < W * VH ? 0.15 + 0.85 * Math.min(1, px[i * 4] / 255 / 1.15) : 1;
+        for (i = 0; i < n; i++) {
+          var v = err[i], on = v >= 0.5, e = v - (on ? 1 : 0), col = i % W, k = on ? light : dark;
+          if (col < W - 1) err[i + 1] += e * 7 / 16;
+          if (i + W < n) {
+            if (col > 0) err[i + W - 1] += e * 3 / 16;
+            err[i + W] += e * 5 / 16;
+            if (col < W - 1) err[i + W + 1] += e / 16;
+          }
+          d[i * 4] = k[0]; d[i * 4 + 1] = k[1]; d[i * 4 + 2] = k[2]; d[i * 4 + 3] = 255;
+        }
+        x.putImageData(out, 0, 0);
+      };
+    }
+
+    var draw = webgl() || script();
     if (video.requestVideoFrameCallback) {
       video.requestVideoFrameCallback(function frame() { draw(); video.requestVideoFrameCallback(frame); });
     } else {
       setInterval(function () { if (!video.paused) draw(); }, 100);
     }
     video.addEventListener('loadeddata', draw);
+    video.addEventListener('seeked', draw);
     // new colours (a theme, Contrast) redraw it even while it is paused
     new MutationObserver(function () { setTimeout(draw, 0); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
