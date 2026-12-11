@@ -710,7 +710,7 @@
       <p class="step"><span>pick your sounds.</span></p>
     </div>
     <div class="shot">
-      <video class="clip" src="images/invisible.m4v" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <video class="clip" src="images/invisible.m4v" muted loop playsinline preload="auto" aria-hidden="true"></video>
       <span role="img" class="clip-shot" aria-label="A looping clip of a busy sidewalk"><canvas width="375" height="812"></canvas></span>
       <img class="print-shot" src="images/print-alarm.png?v=2" width="375" height="812" alt="">
       <p class="step"><span>enjoy ;)</span></p>
@@ -1093,9 +1093,11 @@
     // new colours (a theme, Contrast) redraw it even while it is paused
     new MutationObserver(function () { setTimeout(draw, 0); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-    // loads and plays only near the screen; holds on its first frame when motion is reduced
+    // loads with the page (some phones ignore preload, so it is asked for here too);
+    // plays only near the screen, and holds on its first frame when motion is reduced
+    if (video.readyState < 2) video.load();
     function show(near) {
-      if (still) { if (near && video.readyState < 2) video.load(); return; }
+      if (still) return;
       if (near) video.play().catch(function () {}); else video.pause();
     }
     if (window.IntersectionObserver) {
