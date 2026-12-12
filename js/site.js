@@ -511,6 +511,42 @@
       if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) sound();
     });
   });
+
+  // Email signup: sends the address to the Google Sheet's script without leaving the page.
+  // The script answers without CORS headers, so the reply can't be read: a sent request counts as done.
+  (function () {
+    var form = document.querySelector('.signup');
+    if (!form || !window.fetch || !window.URLSearchParams) return; // otherwise the form posts normally
+    var msg = form.querySelector('.signup-msg');
+    var button = form.querySelector('button');
+    var opened = Date.now(); // the sheet's script drops signups sent within seconds of the page opening
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (button.disabled) return;
+      wake().then(function () { note(196.00); }, function () {});
+      button.disabled = true;
+      form.classList.add('sending'); // hides the field and button while it sends
+      msg.innerHTML = 'Sending<span class="dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>';
+      fetch(form.action, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: new URLSearchParams({
+          email: form.email.value,
+          website: form.website.value,
+          page: location.href,
+          t: String(Date.now() - opened)
+        })
+      }).then(function () {
+        form.classList.remove('sending');
+        form.classList.add('done');
+        msg.textContent = 'Thanks! You’re on the list ♥';
+      }, function () {
+        button.disabled = false;
+        form.classList.remove('sending');
+        msg.textContent = 'That didn’t go through. Try again?';
+      });
+    });
+  })();
   function advance() {
     var to = 0;
     if (!strip.classList.contains('at-end')) {

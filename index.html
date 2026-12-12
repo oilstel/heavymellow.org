@@ -101,6 +101,16 @@
       <p><small class="fine">Once they&rsquo;re yours, they&rsquo;re yours. Forever &hearts;</small></p>
     </details>
   </section>
+  <!-- email signup: each address becomes a row in a Google Sheet (Apps Script web app) -->
+  <form class="signup" action="https://script.google.com/macros/s/AKfycbxZ-CSGC_p9SaLxYRyQOJNL7MugtWDWhctm_qs13_69KK2yBp58bhGvwtHouySdNRhu/exec" method="post">
+    <label for="signup-email">Get an <svg class="env" viewBox="0 0 261 217" aria-hidden="true"><path d="M41.0585 15.1294L15.0585 158.129L222.058 201.129L246.058 52.6294M41.0585 15.1294L132.058 91.6294L246.058 52.6294M41.0585 15.1294L246.058 52.6294"/></svg>email when new soundpacks drop</label>
+    <div class="signup-row">
+      <input id="signup-email" type="email" name="email" required autocomplete="email" placeholder="your email address" spellcheck="false" autocapitalize="off">
+      <button type="submit">Sign up</button>
+    </div>
+    <input class="signup-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="signup-msg" role="status" aria-live="polite"></p>
+  </form>
 </div>
 
 <footer>

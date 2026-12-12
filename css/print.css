@@ -37,6 +37,7 @@ body {
 .shot > video.clip,
 .shot > .clip-shot,
 audio,
+.signup,
 .faqs summary svg { display: none !important; }
 
 /* the piano, the tagline and the player stay on screen */

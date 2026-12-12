@@ -350,6 +350,68 @@ html.flat:not(.a11y) .shot > .clip-shot { background: var(--outer); }
 }
 .faqs summary:focus-visible { outline: 2px solid var(--outer); outline-offset: -4px; }
 
+/* Email signup: a plain line of text over a box holding the field and button */
+.signup { margin: 2.2em 0 0.8em; }
+.signup label { display: block; margin-bottom: 0.55em; text-align: center; }
+.signup-msg { text-align: center; }
+.signup-row { display: flex; border: 1.5px solid currentColor; }
+.signup input, .signup button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.signup input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4em 0.5em;
+  /* iPhones zoom into a field whose text is under 16px */
+  font-size: max(16px, 0.65em);
+}
+.signup input::placeholder { color: inherit; opacity: 0.45; }
+.signup button {
+  flex: none;
+  padding: 0.4em 0.6em;
+  border-left: 1.5px solid currentColor;
+  font-size: 0.65em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.signup button:hover { text-decoration: underline; }
+.signup input:focus-visible, .signup button:focus-visible { outline: 2px solid var(--outer); outline-offset: -4px; }
+.signup-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.signup-msg:empty { display: none; }
+.signup-msg {
+  margin: 0;
+  font-size: 0.65em;
+}
+/* while sending and after, only the message shows */
+/* the little envelope drawing in front of "email" */
+.signup .env {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.8em;
+  margin-right: 0.2em;
+  vertical-align: -0.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 22;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.signup.done label, .signup.done .signup-row,
+.signup.sending label, .signup.sending .signup-row { display: none; }
+/* the three dots after "Sending" light up one after another */
+.signup-msg .dots span { animation: dot 1.2s steps(1, end) infinite; }
+.signup-msg .dots span:nth-child(2) { animation-delay: 0.2s; }
+.signup-msg .dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dot { 0% { opacity: 0; } 25% { opacity: 1; } 85% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .signup-msg .dots span { animation: none; } }
+
 /* Footer */
 footer {
   flex: 1 0 auto;
