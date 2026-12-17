@@ -63,7 +63,7 @@
     hmThemes.paint(button, n);
     button.addEventListener('click', function () { play(button, n); });
     tiles.push(button);
-    if (colorways) colorways.appendChild(button); // the tiles are commented out in the HTML for now
+    if (colorways) colorways.appendChild(button);
   })(way);
   markSelected();
 

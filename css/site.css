@@ -129,8 +129,6 @@ main, .faqs-wrap {
   margin: clamp(64px, 18vw, 112px) auto 0;
   padding: 0 var(--gutter);
 }
-/* no space for the player while its tiles are commented out */
-.listen:not(:has(.colorways)) { margin-top: 0; }
 .colorways {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
