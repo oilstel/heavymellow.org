@@ -18,7 +18,7 @@
     ['#090a07', '#151610', '#888282', '#888282', 'Yukon', '07'],
     ['#2c2141', '#614a90', '#d2fc3a', '#d2fc3a', 'Zero Zero One', '08'],
     ['#174c73', '#34a8ff', '#ff3d3e', '#000', 'Zero Zero Three', '09'],
-    ['#305b68', '#6bcae8', '#fb8cf5', '#000', 'Zero Zero Two', '10']
+    ['#5d1915', '#ce382f', '#fb8cf5', '#fb8cf5', 'Zero Zero Two', '10']
   ];
   var i = Math.floor(Math.random() * themes.length);
   try {
@@ -45,7 +45,8 @@
     '#614a90': 'Purple',
     '#d2fc3a': 'Lime',
     '#34a8ff': 'Azure',
-    '#ff3d3e': 'Red'
+    '#ff3d3e': 'Red',
+    '#ce382f': 'Vermilion'
   };
   function label(hex) { return '"' + (names[hex] || '') + ' (' + hex.toUpperCase() + ')"'; }
   function opposite(hex) { // the colour's inverse: #5d1915 becomes #a2e6ea
