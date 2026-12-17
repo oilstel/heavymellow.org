@@ -129,6 +129,9 @@ main, .faqs-wrap {
   margin: clamp(64px, 18vw, 112px) auto 0;
   padding: 0 var(--gutter);
 }
+.listen {
+  display: none !important;
+}
 .colorways {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
